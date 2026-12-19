@@ -40,7 +40,7 @@ python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc 
 
 - `!admin` 应显示玩家、地图、封禁、服务器管理中当前管理员有权限的分类；子页返回和切换分类不执行未确认的动作。
 - `!yd` 使用 MapPicker：四张地图一页，截图、四类评分和分页，选择后记录预定。
-- 无预定 RTV 选票使用同一布局文件内的专属 `MapVote` 卡片：五张地图一页，深色圆角卡片、缩略图、CKZ NUB / VNL NUB 等级徽章、实时票数与百分比、每秒刷新的顶部倒计时。鼠标左键直接投票；W/S 移动高亮，按住 E 0.8 秒确认，提前松开取消；投完自己的面板关闭，其余未投票玩家继续看到实时票数变化。
+- 无预定 RTV 选票使用同一布局文件内的专属 `MapVote` 卡片：五张地图一页，深色圆角卡片、缩略图、CKZ NUB / VNL NUB 等级徽章、实时票数与百分比、每秒刷新的顶部倒计时。选票在左侧居中显示。按住 E 时可用鼠标点击地图、保持当前地图、翻页或关闭。松开 E 后鼠标恢复控制视角。仅按住 E 不会投票。投完关闭本人面板，其余未投票玩家继续看到实时票数变化。
 - 四类评分 CKZ NUB/PRO、VNL NUB/PRO 分别独立，NUB 为存点、PRO 为裸跳；未知评分和缺图显示占位。
 - 每位玩家有独立面板，关闭后释放鼠标捕获；活跃 RTV 中未提交玩家可以用 `!rtv` 重开。
 - 浏览器预览只使用样例数据，不能替代实际客户端对中文字体、鼠标、键盘、分辨率和布局编译的验证；`preview/rtv-vote.html` 可预览选票卡片与键盘交互。
@@ -62,7 +62,7 @@ workshop/
 The layout provides a centered 980 × 660 window (1160 × 660 for maps with a sidebar) on CS2's 1080-high
 HUD canvas. A 214-pixel category column stays on the left while the right pane
 shows the active list, player action menu or confirmation. Navigation and paging
-stay at the bottom of the right pane. Player and ban pages are text-only. Administrator Map management and `!yd` use the MapPicker layout with shared screenshots and independent CKZ NUB/PRO and VNL NUB/PRO ratings. Unreserved RTV ballots use the dedicated MapVote card in the same layout file: five rows per page, packaged thumbnails, CKZ NUB and VNL NUB tier pills, live totals and percentages, a countdown in the header, mouse click and W/S + hold-E voting. No decorative icons or client script are required.
+stay at the bottom of the right pane. Player and ban pages are text-only. Administrator Map management and `!yd` use the MapPicker layout with shared screenshots and independent CKZ NUB/PRO and VNL NUB/PRO ratings. Unreserved RTV ballots use the dedicated MapVote card in the same layout file: five rows per page, packaged thumbnails, CKZ NUB and VNL NUB tier pills, live totals and percentages, a countdown in the header and a pinned Keep current map option. Hold E to use the mouse, then click to vote. Releasing E restores normal camera control.
 
 The `!o` menu in cs2kz-metamod was used as an interaction reference; this addon
 has its own XML, CSS and server contract. Keep `sw_category0`–`sw_category4` and
@@ -166,7 +166,10 @@ and mount your local compiled addon on both server and client as before.
 - `Backend` is `hudlayout` (or `auto` after the addon is mounted).
 - `HudLayoutPath` matches the layout file.
 - `!menudemo` opens the HUD.
-- The centered panel appears with a short fade/slide animation.
+- Ordinary menus appear in the center. The RTV ballot sits along the left edge.
+- During an unreserved vote, look around freely, then hold E for over a second. No vote should be cast until you click.
+- While holding E, change pages and wait for a clock tick. Release E to look around again.
+- Click Keep current map while holding E. The voter’s panel closes and remaining voters see the updated tally. A win for this option leaves the map and time limit unchanged.
 - `!admin` selects the first permitted category and displays its content on the right.
 - Permitted Player actions / Map management / Ban management / Server management categories remain visible on the left in child pages.
 - Switching category from a confirmation page does not execute the pending action.

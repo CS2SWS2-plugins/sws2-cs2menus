@@ -30,9 +30,13 @@ css = css.replace('flow-children: down;', 'display: flex; flex-direction: column
 css = css.replace('flow-children: right;', 'display: flex; flex-direction: row;')
 css = css.replace('width: fill-parent-flow(1);', 'flex: 1; min-width: 0; width: auto;')
 css = css.replace('height: fill-parent-flow(1);', 'flex: 1; min-height: 0; height: auto;')
+css = css.replace('height: fit-children;', 'height: auto; flex: none;')
 css = css.replace('visibility: collapse;', 'display: none !important;')
-css = css.replace('box-shadow: fill #000000b0 0px 14px 64px 0px;', 'box-shadow: 0 14px 64px #000000b0;')
+css = css.replace('visibility: visible;', 'display: flex !important;')
+css = css.replace('Label', 'span')
+css = re.sub(r'box-shadow: fill (#[0-9a-f]+) ([^;]+);', r'box-shadow: \2 \1;', css)
 css = re.sub(r'(horizontal|vertical)-align: [\w-]+;', '', css)
+css = '\n'.join(line.rstrip() for line in css.split('\n'))
 css = re.sub(r"@keyframes '([^']+)'", r'@keyframes \1', css)
 body = element(ET.parse(LAYOUT).getroot().find('Panel'))
 adapter = '''
@@ -64,7 +68,17 @@ button:disabled { cursor: default; }
 .vote-heading, .vote-stat { justify-content: center; }
 .vote-timer, .vote-meta { align-items: center; }
 .vote-count, .vote-percent { line-height: 1.1; }
-.vote-meta { margin-top: 7px; }
+#sw_root.map-vote { justify-content: flex-start; }
+.map-vote:not(.vote-active) .menu-box { pointer-events: none; }
+.map-vote .workspace { flex: none; width: 100%; }
+.map-vote .item-body, .map-vote .vote-heading { line-height: 1.24; }
+.map-vote .keep-hint, .map-vote .keep-title, .vote-title { overflow: hidden; }
+.map-vote .keep-thumbnail, .map-vote .vote-key { justify-content: center; align-items: center; }
+.vote-clock > div { position: absolute; }
+.clock-minute { left: 50%; transform: translateX(-50%); }
+.map-vote .page-btn span, .map-vote .close-btn span { line-height: 1; }
+.map-vote .item-text { font-family: "Noto Sans Mono CJK SC", monospace; }
+.map-vote .item, .map-vote .close-btn, .map-vote .page-btn { padding-block: 0; }
 '''
 script = r'''
 const $ = id => document.getElementById(id);
@@ -72,7 +86,7 @@ const text = (id, value) => { $(id).textContent = value; };
 const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
 const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
 const thumbnailClasses = {};
-Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) votePage(); else render(); });
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) drawVoteCard(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
 const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';
 const stack = [];
@@ -90,69 +104,78 @@ function reservation() {
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
 }
 
-// Demonstration only: the browser preview simulates the RTV ballot card, countdown and E hold.
-const voteSample = [
- {name:'kz_angina', author:'Author unavailable', ckzNub:1, vnlNub:2, votes:2},
- {name:'kz_angina_x', author:'', ckzNub:2, vnlNub:4, votes:1},
- {name:'kz_antimony', author:'', ckzNub:4, vnlNub:5, votes:0},
- {name:'kz_asteroid_beach', author:'', ckzNub:5, vnlNub:3, votes:3},
- {name:'kz_avalon', author:'', ckzNub:3, vnlNub:6, votes:2}
-];
-let voteIndex=0, voteClock=58, voteInterval=null, voteHoldTimer=null, voteHolding=false;
+// Sample data only. Hold E to enable the pointer, never to submit a choice.
+const english = new URLSearchParams(location.search).get('lang')==='en';
+const voteMaps=maps.map(([name,id],i)=>({
+ name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
+}));
+const keep={name:english?'Keep current map':'保持当前地图',votes:1};
+const votePages=Math.ceil(voteMaps.length/5);
+let voteIndex=0, voteClock=58, voteInterval=null;
 function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
-function drawVoteCard() {
- const total=voteSample.reduce((sum,v)=>sum+v.votes,0);
- for(let i=0;i<voteSample.length;i++) {
-  const row=$('sw_item'+i);
-  row.classList.toggle('selected',i===voteIndex);
-  text('sw_item'+i+'_votes',String(voteSample[i].votes));
-  text('sw_item'+i+'_percent',(total?Math.round(voteSample[i].votes*100/total):0)+'%');
- }
- text('sw_vote_timer',Math.floor(Math.max(0,voteClock)/60)+':'+String(Math.max(0,voteClock)%60).padStart(2,'0'));
-}
 function votePage() {
- clearInterval(voteInterval); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; voteClock=58; voteIndex=0;
- $('sw_root').className='map-vote single-page'; $('sw_root').classList.remove('hidden'); $('reopen').style.display='none';
- $('sw_sidebar').classList.add('hidden'); $('sw_comment').classList.add('hidden'); $('sw_home').classList.add('hidden'); $('sw_back').classList.add('hidden');
- for(let i=0;i<5;i++) $('sw_category'+i).classList.add('hidden');
- $('sw_vote_heading').classList.remove('hidden'); $('sw_vote_timer_box').classList.remove('hidden');
- text('sw_vote_eyebrow','MAP VOTE'); text('sw_vote_title','Pick the next map'); text('sw_close_text','×');
- text('sw_footer','W/S Select   ·   Hold E to vote   ·   Click to vote'); text('sw_page','1 / 1');
- for(let i=0;i<voteSample.length;i++) {
-  const v=voteSample[i], row=$('sw_item'+i);
-  row.className='item'+(i===voteIndex?' selected':''); row.disabled=false;
-  $('sw_item'+i+'_thumbnail').classList.remove('hidden'); $('sw_item'+i+'_tiers').classList.add('hidden');
-  $('sw_item'+i+'_vote_meta').classList.remove('hidden'); $('sw_item'+i+'_vote_stat').classList.remove('hidden');
-  $('sw_item'+i+'_comment').classList.add('hidden'); $('sw_item'+i+'_action').classList.add('hidden');
-  $('sw_item'+i+'_artwork').className='map-artwork '+(thumbnailClasses[maps[i][1]]||'');
-  text('sw_item'+i+'_no_image','No preview'); text('sw_item'+i+'_text',v.name); text('sw_item'+i+'_comment','');
-  for(const [suffix,tier,label] of [['ckz_badge',v.ckzNub,'CKZ NUB '],['vnl_badge',v.vnlNub,'VNL NUB ']]) {
-   const badge=$('sw_item'+i+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
-  }
-  text('sw_item'+i+'_vote_info',v.author||''); $('sw_item'+i+'_vote_info').classList.toggle('hidden',!v.author);
-  row.onclick=()=>castPreviewVote(i);
- }
+ clearInterval(voteInterval); voteClock=58; voteIndex=0;
+ $('sw_root').className='map-vote'; $('reopen').style.display='none';
+ $('sw_root').classList.toggle('single-page',votePages===1);
+ for(const id of ['sw_sidebar','sw_comment','sw_home','sw_back']) $(id).classList.add('hidden');
+ for(const id of ['sw_vote_heading','sw_vote_timer_box','sw_keep']) $(id).classList.remove('hidden');
+ text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
+ text('sw_close_text','×'); text('sw_prev_text','‹'); text('sw_next_text','›');
+ text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
+ text('sw_keep_text',keep.name); text('sw_keep_hint',english?'Time limit stays the same':'继续游玩，剩余时间不变');
+ $('sw_prev').onclick=()=>{voteIndex--;drawVoteCard();};
+ $('sw_next').onclick=()=>{voteIndex++;drawVoteCard();};
+ $('sw_keep').onclick=()=>castPreviewVote(keep);
+ $('sw_close').onclick=closeVote;
  drawVoteCard();
- voteInterval=setInterval(()=>{ if(voteClock>0) voteClock--; drawVoteCard(); },1000);
+ voteInterval=setInterval(()=>{voteClock--;drawVoteClock();if(voteClock<=0) closeVote();},1000);
 }
-function castPreviewVote(index) {
- if($('sw_root').classList.contains('hidden')) return;
- clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; clearInterval(voteInterval); voteInterval=null;
- for(let i=0;i<voteSample.length;i++) $('sw_item'+i).classList.remove('holding');
- voteSample[index].votes++;
- toast('已投票：'+voteSample[index].name+'（预览，真实 HUD 投完会关闭）');
+function drawVoteClock() {
+ text('sw_vote_timer',Math.floor(voteClock/60)+':'+String(voteClock%60).padStart(2,'0'));
+}
+function drawVoteCard() {
+ const total=voteMaps.reduce((sum,v)=>sum+v.votes,keep.votes);
+ function stats(id,v) {
+  text(id+'_votes',v.votes);
+  text(id+'_percent',(total?Math.round(v.votes*100/total):0)+'%');
+ }
+ stats('sw_keep',keep); drawVoteClock();
+ text('sw_page',(voteIndex+1)+' / '+votePages);
+ for(const [id,off] of [['sw_prev',voteIndex===0],['sw_next',voteIndex===votePages-1]]) {
+  $(id).disabled=off; $(id).classList.toggle('disabled',off);
+ }
+ for(let i=0;i<5;i++) {
+  const id='sw_item'+i, row=$(id), v=voteMaps[voteIndex*5+i];
+  row.classList.toggle('hidden',!v); row.disabled=!v;
+  if(!v) continue;
+  for(const suffix of ['thumbnail','vote_meta','vote_stat']) $(id+'_'+suffix).classList.remove('hidden');
+  $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.id]||'');
+  text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); stats(id,v);
+  for(const [suffix,tier,label] of [['ckz_badge',v.ckz,'CKZ NUB '],['vnl_badge',v.vnl,'VNL NUB ']]) {
+   const badge=$(id+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  row.onclick=()=>castPreviewVote(v);
+ }
+}
+function closeVote() {
+ clearInterval(voteInterval);
+ $('sw_root').classList.remove('vote-active');
  $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
 }
-window.addEventListener('keydown',event=>{
- if(!voteMode || $('sw_root').classList.contains('hidden')) return;
- const key=event.key.toLowerCase();
- if(key==='w'||key==='s') { event.preventDefault(); if(voteHolding) return; voteIndex=(voteIndex+(key==='s'?1:-1)+voteSample.length)%voteSample.length; drawVoteCard(); }
- if(key==='e' && !voteHolding) { event.preventDefault(); voteHolding=true; const index=voteIndex; $('sw_item'+index).classList.add('holding'); voteHoldTimer=setTimeout(()=>{ voteHoldTimer=null; voteHolding=false; castPreviewVote(index); },800); }
-});
-window.addEventListener('keyup',event=>{
- if(!voteMode) return;
- if(event.key.toLowerCase()==='e' && voteHolding) { event.preventDefault(); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; $('sw_item'+voteIndex).classList.remove('holding'); }
-});
+function castPreviewVote(choice) {
+ if(!$('sw_root').classList.contains('vote-active')) return;
+ closeVote(); toast((english?'You voted for ':'已投票给 ')+choice.name);
+}
+if(voteMode) {
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.menu-box') && !$('sw_root').classList.contains('vote-active')) event.stopPropagation();
+ },true);
+ window.addEventListener('keydown',event=>{
+  if(event.code==='KeyE' && !event.repeat && !$('sw_root').classList.contains('hidden')) $('sw_root').classList.add('vote-active');
+ });
+ window.addEventListener('keyup',event=>{if(event.code==='KeyE') $('sw_root').classList.remove('vote-active');});
+ window.addEventListener('blur',()=>$('sw_root').classList.remove('vote-active'));
+}
 function players() { push('玩家操作','选择在线玩家进行管理或观战。受保护的玩家仅可观战。',people.map((name,i)=>item(name+' ['+(i%2?'CT':'SPEC')+']',i===0?'目标受免疫等级保护。':'#'+i+'  ·  7656119800000000'+i,()=>actions(name),false,i===0))); }
 function actions(name) { push('操作: '+name,'当前目标 · '+name,[
  item('观战该玩家','加入观战队伍，并切换至该玩家的第一人称视角',()=>{toast('正在观战 '+name);$('sw_root').classList.add('hidden');$('reopen').style.display='block';}),
@@ -243,11 +266,17 @@ $('sw_prev').onclick=()=>{stack.at(-1).page--;render();}; $('sw_next').onclick=(
 $('sw_back').onclick=()=>{stack.pop();render();};
 $('sw_close').onclick=()=>{$('sw_root').classList.add('hidden');$('reopen').style.display='block';};
 $('reopen').onclick=()=>{$('reopen').style.display='none';home();};
-function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
+function resize(){
+ if(voteMode) {
+  const scale=innerHeight/1080;
+  $('stage').style.width=(innerWidth/scale)+'px';
+  $('stage').style.transform='scale('+scale+')'; return;
+ }
+ const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
 window.addEventListener('resize',resize);home();resize();
 '''
 script += "\nif(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }\n"
-script += "\nif(voteMode) { document.querySelector('.preview-note').textContent='RTV 选票预览 · 示例票数、倒计时与长按 E 仅用于预览 · 游戏内由 !rtv 触发'; text('reopen','重新打开 !rtv'); }\n"
+script += "\nif(voteMode) { document.querySelector('.preview-note').textContent=english?'RTV preview · Sample data · Hold E and click to vote':'RTV 选票预览 · 示例数据 · 按住 E 并点击选项投票'; text('reopen',english?'Reopen !rtv':'重新打开 !rtv'); }\n"
 output = '<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWS2 HUD · 交互预览</title><style>'+css+'\n'+adapter+'</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div>'+body+'<div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>'+script+'</script></html>'
 (ROOT/'preview').mkdir(exist_ok=True)
 (ROOT/'preview/index.html').write_text(output)

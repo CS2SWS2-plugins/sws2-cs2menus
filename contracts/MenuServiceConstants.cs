@@ -18,6 +18,9 @@ public static class MenuServiceConstants
     /// </summary>
     public const string CustomHudInterfaceKey = "sws2-cs2menus.custom-hud.v1";
 
+    /// <summary>MapVote renders this option below the paginated maps on every HUD page.</summary>
+    public const string KeepCurrentMapOptionId = "keep-current-map";
+
     /// <summary>
     /// Default number of options shown on one page.
     /// </summary>

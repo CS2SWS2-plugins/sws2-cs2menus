@@ -3,6 +3,7 @@ using SwiftlyS2.Shared.Players;
 using Sws2Cs2Menus.Configuration;
 using Sws2Cs2Menus.Contracts;
 using Sws2Cs2Menus.Services;
+using Sws2Cs2Menus.Menus;
 
 var checks = 0;
 void Check(bool condition, string message)
@@ -17,6 +18,30 @@ Check(typeof(IMenuService).GetProperty("IsCustomHudAvailable") is null, "HUD cap
 Check(Enum.TryParse<MenuLayout>("MapVote", out var voteLayout) && voteLayout == (MenuLayout)5, "MapVote layout is appended without changing existing layout values");
 var voteAppearance = new MapMenuOptionAppearance(2, 3, 4, 5, "workshop:1") { VoteCount = 3, VotePercent = 67 };
 Check(voteAppearance.VoteCount == 3 && voteAppearance.VotePercent == 67 && voteAppearance.CkzNubTier == 2 && voteAppearance.VnlNubTier == 4, "Vote tallies extend map option metadata without changing existing ratings");
+var keep = new MenuOptionDefinition { Id = MenuServiceConstants.KeepCurrentMapOptionId, Text = "Keep" };
+var maps = Enumerable.Range(0, 6).Select(i => new MenuOptionDefinition { Id = $"m{i}", Text = $"Map {i}" }).ToArray();
+var menu = new MenuDefinition { Id = "ballot", Title = "Vote", Layout = voteLayout, PageSize = 5 };
+var frame = new HudMenuFrame(menu);
+frame.Populate([keep, .. maps]);
+Check(!frame.WantsInput && frame.ResolveButton("sw_item0") is null && frame.ResolveButton("sw_keep") is null, "Ballot is passive until E");
+frame.VoteKeyDown = true;
+Check(frame.WantsInput && frame.PageCount == 2 && frame.ResolveButton("sw_item4") == maps[4]
+    && frame.ResolveButton("sw_keep") == keep, "Five maps plus a pinned keep option");
+frame.Page = 1;
+var refreshed = new HudMenuFrame(menu);
+Check(refreshed.RestoreFrom(frame) && refreshed.WantsInput, "Ticker preserves held E");
+refreshed.Populate([keep, .. maps]);
+Check(refreshed.Page == 1 && refreshed.ResolveButton("sw_item0") == maps[5]
+    && refreshed.ResolveButton("sw_item1") is null && refreshed.ResolveButton("sw_keep") == keep, "Partial page has no stale items");
+refreshed.VoteKeyDown = false;
+Check(!refreshed.WantsInput && refreshed.ResolveButton("sw_keep") is null, "Release rejects late clicks");
+var next = new HudMenuFrame(new MenuDefinition { Id = "next", Title = "Vote", Layout = voteLayout, PageSize = 5 });
+Check(!next.RestoreFrom(frame) && !next.WantsInput && next.Page == 0, "New ballots do not inherit input or page");
+next.Populate([keep, .. maps.Take(5)]);
+Check(next.PageCount == 1, "Keep does not create an extra page");
+var picker = new HudMenuFrame(new MenuDefinition { Id = "picker", Title = "Reserve", Layout = MenuLayout.MapPicker, PageSize = 5 });
+picker.Populate([.. maps]);
+Check(picker.WantsInput && picker.PageItems.Length == 4 && picker.ResolveButton("sw_keep") is null, "Map picker still captures immediately with four slots");
 using var proxy = new MenuServiceProxy(legacy);
 Check(proxy.IsAvailable && !proxy.IsCustomHudAvailable && !proxy.UsesHud, "Classic fallback cannot satisfy a HUD-only consumer");
 var services = new ServiceCollection();

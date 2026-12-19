@@ -3,12 +3,12 @@
 .root, #sw_root { width: 100%; height: 100%; }
 .root { z-index: 100; }
 .hidden { display: none !important; }
-Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #e4e8eb; }
+span { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #e4e8eb; }
 .menu-box {
     width: 980px; height: 660px;
       display: flex; flex-direction: column;
     background-color: #111518fc; border: 1px solid #ffffff1c; border-radius: 6px;
-    box-shadow: 0 14px 64px #000000b0;
+    box-shadow: 0px 14px 64px 0px #000000b0;
     animation-name: panel-in; animation-duration: 0.16s; animation-timing-function: ease-out;
 }
 .window-header {
@@ -18,9 +18,9 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .window-title { flex: 1; min-width: 0; width: auto;  font-size: 19px; font-weight: bold; letter-spacing: 1px; }
 .operator { max-width: 220px;  margin-right: 20px; color: #89949d; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 .close-btn { width: 60px; height: 30px;  border: 1px solid #ffffff1c; border-radius: 3px; }
-.close-btn Label {   color: #a6afb6; font-size: 13px; white-space: nowrap; }
+.close-btn span {   color: #a6afb6; font-size: 13px; white-space: nowrap; }
 .close-btn:hover { background-color: #ffffff0c; }
-.close-btn:hover Label { color: #ffffff; }
+.close-btn:hover span { color: #ffffff; }
 .panes { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: row; }
 .sidebar-nav {
     width: 214px; height: 100%; padding: 26px 14px 22px 14px;
@@ -33,10 +33,10 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
     border-left: 2px solid #ffffff00; border-radius: 3px;
     background-color: #ffffff00; transition-property: background-color; transition-duration: 0.08s;
 }
-.category Label { width: 100%;  font-size: 16px; color: #a0abb3; white-space: nowrap; text-overflow: ellipsis; }
+.category span { width: 100%;  font-size: 16px; color: #a0abb3; white-space: nowrap; text-overflow: ellipsis; }
 .category:hover { background-color: #ffffff08; }
 .category.selected { border-left: 2px solid #98c8bc; background-color: #ffffff0e; }
-.category.selected Label { color: #e7f1ee; font-weight: bold; }
+.category.selected span { color: #e7f1ee; font-weight: bold; }
 .category.disabled { opacity: 0.35; }
 .category.disabled:hover { background-color: #ffffff00; }
 .sidebar-hint { width: 100%; padding: 0px 12px; color: #626f79; font-size: 11px; line-height: 19px; }
@@ -71,7 +71,7 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .nav-btn, .page-btn { height: 30px;  padding: 0px 12px; border: 1px solid #ffffff1a; border-radius: 3px; }
 .nav-btn { min-width: 64px; margin-right: 8px; }
 .page-btn { width: 72px; }
-.nav-btn Label, .page-btn Label {   font-size: 12px; color: #a5b0b8; white-space: nowrap; }
+.nav-btn span, .page-btn span {   font-size: 12px; color: #a5b0b8; white-space: nowrap; }
 .nav-btn:hover, .page-btn:hover { background-color: #ffffff0b; }
 .page-btn.disabled { opacity: 0.25; }
 .page-btn.disabled:hover { background-color: #ffffff00; }
@@ -104,102 +104,113 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 
 .sidebar.map-picker .menu-box { width: 1160px; }
 
-/* RTV ballot card. It reuses the shared item slots while !yd and the admin menus keep the layout above. */
+/* RTV occupies the left edge of the 1080-high canvas. Five maps and the
+   pinned keep-current option fit between the radar and the chat. */
 .map-vote .menu-box {
-    width: 624px; height: 728px;
-    background-color: #191c1ef5; border: 1px solid #ffffff14; border-radius: 18px;
-    box-shadow: fill #000000a8 0px 18px 56px 0px; overflow: clip;
+    width: 400px; height: auto; flex: none;  margin-left: 24px;
+    background-color: #161619c2; border: 1px solid #ffffff30; border-radius: 12px;
+    box-shadow: 0px 3px 12px 0px #00000020; overflow: clip;
 }
 .map-vote .window-header {
-    width: 100%; height: 110px; padding: 22px 24px 0px 30px;
-    display: flex; flex-direction: row; border-bottom: 1px solid #ffffff12;
+    height: 64px; padding: 0px 12px 0px 18px; border-bottom: 1px solid #ffffff30;
 }
 .map-vote .window-title, .map-vote .operator { display: none !important; }
 .vote-heading { flex: 1; min-width: 0; width: auto;  display: flex; flex-direction: column; }
-.vote-eyebrow { width: 100%; color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
-.vote-title { width: 100%; margin-top: 8px; color: #f3f6f5; font-size: 28px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.vote-eyebrow { width: 100%; color: #c6c6c6; font-size: 11px; font-weight: bold; letter-spacing: 1.2px; }
+.vote-title { width: 100%; margin-top: 3px; color: #f3f4f5; font-size: 16px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
 .vote-timer {
-    height: 42px; padding: 0px 17px 0px 14px; 
-    display: flex; flex-direction: row; border-radius: 21px; background-color: #ffffff1a;
+    height: 30px; padding: 0px 11px;
+    display: flex; flex-direction: row; border-radius: 15px; background-color: #ffffff28;
 }
-.vote-clock {  margin-right: 7px; color: #cdd4d6; font-size: 20px; }
-.vote-timer-text {  color: #f2f5f4; font-size: 18px; font-weight: bold; }
-.map-vote .close-btn {
-    width: 34px; height: 34px; margin-left: 10px; padding: 0px; 
-    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+.vote-clock {
+    width: 13px; height: 13px;  margin-right: 7px;
+    border: 2px solid #ffffffaa; border-radius: 50%;
 }
-.map-vote .close-btn Label {   padding: 0px; margin: 0px; color: #b8c0c2; font-size: 22px; font-weight: normal; }
+.clock-minute { width: 1px; height: 4px; margin-top: 1px;  background-color: #ffffffcc; }
+.clock-hour { width: 4px; height: 1px; margin-left: 4px; margin-top: 5px; background-color: #ffffffcc; transform: rotateZ(30deg); }
+.vote-timer-text {  color: #f0f1f2; font-size: 14px; font-weight: bold; }
+.map-vote .close-btn { width: 24px; height: 26px; margin-left: 6px; border: 0px solid #ffffff00; border-radius: 6px; }
+.map-vote .close-btn span { color: #ffffffad; font-size: 18px; }
 .map-vote .close-btn:hover { background-color: #ffffff24; }
-.map-vote .panes { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
-.map-vote .workspace { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
-.map-vote .content { width: 100%; flex: 1; min-height: 0; height: auto; padding: 14px 24px 8px 24px; display: flex; flex-direction: column; }
+.map-vote .panes, .map-vote .workspace, .map-vote .content, .map-vote .menu-items {
+    width: 100%; height: auto; flex: none; display: flex; flex-direction: column;
+}
+.map-vote .content { padding: 12px 12px 4px 12px; }
+.map-vote .menu-items { padding-top: 0px; }
 .map-vote .breadcrumb, .map-vote .heading, .map-vote .menu-comment, .map-vote .section-label { display: none !important; }
-.map-vote .menu-items { width: 100%; flex: 1; min-height: 0; height: auto; padding-top: 0px; display: flex; flex-direction: column; }
 .map-vote .item {
-    width: 100%; height: 96px; margin-bottom: 9px; padding: 0px 18px 0px 16px;
-    display: flex; flex-direction: row; border-radius: 12px; border: 2px solid #ffffff00;
-    background-color: #ffffff12; transition-property: background-color; transition-duration: 0.08s;
+    width: 100%; height: 60px; margin-bottom: 8px; padding: 0px 13px 0px 7px;
+    border-radius: 8px; border: 1px solid #ffffff00; background-color: #ffffff1b;
 }
-.map-vote .item:hover { background-color: #ffffff20; }
-.map-vote .item:active { background-color: #ffffff2a; }
-.map-vote .item.selected { border: 2px solid #ffffff26; background-color: #ffffff1c; }
-.map-vote .item.selected:hover { background-color: #ffffff24; }
-.map-vote .item.holding {
-    border: 2px solid #8fe4a6;
-    animation-name: vote-hold; animation-duration: 0.8s; animation-timing-function: linear; animation-fill-mode: forwards;
-}
+.map-vote.vote-active .item:hover { border: 1px solid #ffffff64; background-color: #ffffff32; }
+.map-vote.vote-active .item:active { border: 1px solid #98e3ba; background-color: #8bdcb24d; }
 .map-vote .map-thumbnail {
-    width: 104px; height: 58px; margin-right: 18px; 
-    background-color: #252b2e; border-radius: 6px; overflow: clip;
+    width: 80px; height: 45px; margin-right: 12px;
+    background-color: #191b1f80; border-radius: 5px; overflow: clip;
 }
-.map-vote .no-image { color: #8b969a; font-size: 11px; }
-.map-vote .item-body { flex: 1; min-width: 0; width: auto;  display: flex; flex-direction: column; }
-.map-vote .item-text { width: 100%; color: #f1f5f4; font-size: 20px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.map-vote .no-image { color: #c0c3c6; font-size: 11px; }
+.map-vote .item-text {
+    width: 100%; font-family: "Consolas", "Noto Sans Mono CJK SC", monospace;
+    color: #f0f2f4; font-size: 14px; font-weight: normal; white-space: nowrap; text-overflow: ellipsis;
+}
 .map-vote .item-comment, .map-vote .map-tiers, .map-vote .item-action { display: none !important; }
-.vote-meta { width: 100%; margin-top: 7px; display: flex; flex-direction: row; }
+.vote-meta { width: 100%; margin-top: 4px; display: flex; flex-direction: row; }
 .vote-tier {
-    margin-right: 8px; padding: 4px 10px;  white-space: nowrap;
-    border: 1px solid #414b50; border-radius: 5px; background-color: #252b2e;
-    color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 0.4px;
+    margin-right: 6px; padding: 2px 6px;  white-space: nowrap;
+    border: 1px solid #ffffff33; border-radius: 4px; background-color: #161b2266;
+    color: #d3d5d8; font-size: 11px; font-weight: bold;
 }
-.vote-tier.tier-green { border: 1px solid #3b7652; background-color: #1c3829; color: #8fe4a6; }
-.vote-tier.tier-lime { border: 1px solid #6f8a3e; background-color: #2b3620; color: #c9df8b; }
-.vote-tier.tier-amber { border: 1px solid #927135; background-color: #382f1c; color: #edc96b; }
-.vote-tier.tier-orange { border: 1px solid #9c5c35; background-color: #3a281b; color: #f3a56d; }
-.vote-tier.tier-red { border: 1px solid #934b51; background-color: #3b2226; color: #f19aa0; }
-.vote-meta-text { max-width: 150px;  color: #99a4a8; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
-.vote-stat { width: 64px; margin-left: 16px;  display: flex; flex-direction: column; }
-.vote-count { width: 100%; text-align: right; color: #f4f7f6; font-size: 30px; font-weight: bold; }
-.vote-percent { width: 100%; margin-top: 1px; text-align: right; color: #a7b0b4; font-size: 15px; }
-.map-vote .menu-footer { width: 100%; height: 68px; padding: 0px 24px 0px 26px; display: flex; flex-direction: row; border-top: 1px solid #ffffff12; }
-.map-vote .footer-text { flex: 1; min-width: 0; width: auto;  margin-right: 12px; color: #b5bdbe; font-size: 14px; letter-spacing: 0.2px; white-space: nowrap; text-overflow: ellipsis; }
+.vote-tier.tier-green { border: 1px solid #79c86a55; background-color: #234d25a8; color: #a4e59b; }
+.vote-tier.tier-lime { border: 1px solid #b7d86455; background-color: #384414b0; color: #d2e889; }
+.vote-tier.tier-amber { border: 1px solid #ffbd2066; background-color: #5e480cb0; color: #ffda68; }
+.vote-tier.tier-orange { border: 1px solid #f29c465e; background-color: #5b360db0; color: #ffb96e; }
+.vote-tier.tier-red { border: 1px solid #ff826b66; background-color: #632524b0; color: #ffa596; }
+.vote-stat { width: 38px; margin-left: 6px;  display: flex; flex-direction: column; }
+.vote-count { width: 100%; text-align: right; color: #f4f6f7; font-size: 18px; font-weight: bold; }
+.vote-percent { width: 100%; margin-top: 2px; text-align: right; color: #dfdfdf; font-size: 12px; }
+.map-vote .keep-thumbnail { background-color: #ffffff22; }
+.keep-thumbnail .vote-clock { width: 19px; height: 19px;  margin-right: 0px; }
+.keep-thumbnail .clock-minute { height: 6px; margin-top: 2px; }
+.keep-thumbnail .clock-hour { width: 6px; margin-left: 7px; margin-top: 9px; }
+.keep-title, .keep-hint { width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+.keep-title { font-size: 14px; font-weight: bold; color: #f0f2f4; }
+.keep-hint { font-size: 12px; margin-top: 5px; color: #dadcde; }
+.map-vote .menu-footer { height: 46px; padding: 0px 16px 0px 18px; border-top: 1px solid #ffffff30; }
+.vote-key { display: none !important; }
+.map-vote .vote-key {
+    display: flex !important;  width: 26px; height: 26px; margin-right: 10px;
+    border: 1px solid #ffffff48; border-radius: 5px; background-color: #ffffff38;
+}
+.vote-key span {   color: #f2f3f4; font-size: 13px; font-weight: bold; }
+.map-vote.vote-active .vote-key { border: 1px solid #a8ebc2; background-color: #479868a6; }
+.map-vote .footer-text { color: #e2e3e4; font-size: 12px; margin-right: 6px; }
 .map-vote .page-btn {
-    width: 34px; height: 34px; padding: 0px; 
-    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+    width: 28px; height: 26px; padding: 0px; border: 1px solid #ffffff18;
+    border-radius: 5px; background-color: #ffffff14;
 }
-.map-vote .page-btn Label {   color: #d2d8d8; font-size: 21px; font-weight: normal; }
-.map-vote .page-btn:hover { background-color: #ffffff24; }
-.map-vote .page-btn.disabled { opacity: 0.22; }
-.map-vote .page-btn.disabled:hover { background-color: #ffffff12; }
-.map-vote .page-text { width: 52px;  text-align: center; color: #aab3b6; font-size: 13px; }
+.map-vote .page-btn span { color: #ededed; font-size: 19px; }
+.map-vote .page-btn:hover { background-color: #ffffff30; }
+.map-vote .page-text { width: 60px; color: #dedfe0; font-size: 12px; }
 .map-vote.single-page .page-btn, .map-vote.single-page .page-text { display: none !important; }
-@keyframes vote-hold {
-    0% { background-color: #ffffff1c; }
-    100% { background-color: #4fae7d66; }
-}
 
 /* Generated by tools/build_map_thumbnails.py. Local screenshots only. */
 .map-thumb-2f8f480259fca347 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2f8f480259fca347.jpg"); }
 .map-thumb-6b1ae49e5568cf66 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-6b1ae49e5568cf66.jpg"); }
 .map-thumb-da8abf7a8d4b1353 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-da8abf7a8d4b1353.jpg"); }
+.map-thumb-938e4495874383cb { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-938e4495874383cb.jpg"); }
+.map-thumb-e96204ca5c343982 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e96204ca5c343982.jpg"); }
 .map-thumb-9224bb7e06672014 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-9224bb7e06672014.jpg"); }
 .map-thumb-3d90a481648b4ae9 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3d90a481648b4ae9.jpg"); }
+.map-thumb-a82ea61b00ae7cc7 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a82ea61b00ae7cc7.jpg"); }
 .map-thumb-017df662f72cf8cb { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-017df662f72cf8cb.jpg"); }
 .map-thumb-41155f61f1b70b19 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-41155f61f1b70b19.jpg"); }
 .map-thumb-a69876ab9d6ff1d5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a69876ab9d6ff1d5.jpg"); }
 .map-thumb-f2ef50ebd42b8c2c { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-f2ef50ebd42b8c2c.jpg"); }
+.map-thumb-8efc305a5be67e02 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-8efc305a5be67e02.jpg"); }
+.map-thumb-4f011ced80561d12 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-4f011ced80561d12.jpg"); }
 .map-thumb-7d4a7b992f9a886d { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7d4a7b992f9a886d.jpg"); }
 .map-thumb-d42480e5d5838945 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d42480e5d5838945.jpg"); }
+.map-thumb-8b91498c7e6b35fe { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-8b91498c7e6b35fe.jpg"); }
 .map-thumb-5f5fba13266a5160 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5f5fba13266a5160.jpg"); }
 .map-thumb-adcb1a3047d977a8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-adcb1a3047d977a8.jpg"); }
 .map-thumb-d116072ace399b19 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d116072ace399b19.jpg"); }
@@ -208,6 +219,7 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-thumb-ba9cd0f06692917e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ba9cd0f06692917e.jpg"); }
 .map-thumb-e978efe7bb9f48c8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e978efe7bb9f48c8.jpg"); }
 .map-thumb-0e6a6cca65c4664b { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0e6a6cca65c4664b.jpg"); }
+.map-thumb-76579a100e9eb88f { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-76579a100e9eb88f.jpg"); }
 .map-thumb-3309e0e31977d3d4 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3309e0e31977d3d4.jpg"); }
 .map-thumb-11fabed354148dce { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-11fabed354148dce.jpg"); }
 .map-thumb-d8a0f91f43650326 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d8a0f91f43650326.jpg"); }
@@ -216,11 +228,13 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-thumb-de4d04b18e8d9c6e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-de4d04b18e8d9c6e.jpg"); }
 .map-thumb-5409cdf031542bbc { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5409cdf031542bbc.jpg"); }
 .map-thumb-aa8c3ee702f1b12a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-aa8c3ee702f1b12a.jpg"); }
+.map-thumb-d7416b72aa6b5ed9 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d7416b72aa6b5ed9.jpg"); }
 .map-thumb-a0c8ec7977d2e6cb { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a0c8ec7977d2e6cb.jpg"); }
 .map-thumb-b11e6ae9e0682b31 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b11e6ae9e0682b31.jpg"); }
 .map-thumb-a985d5000ec7ee59 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a985d5000ec7ee59.jpg"); }
 .map-thumb-59ff66c95e317663 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-59ff66c95e317663.jpg"); }
 .map-thumb-2c8a25d1fdaaca6e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2c8a25d1fdaaca6e.jpg"); }
+.map-thumb-69caf57b55b70f20 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-69caf57b55b70f20.jpg"); }
 .map-thumb-0eb0f147b84bb8d6 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0eb0f147b84bb8d6.jpg"); }
 .map-thumb-40f2af230aa0fd8f { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-40f2af230aa0fd8f.jpg"); }
 .map-thumb-da2399b8a48e2f52 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-da2399b8a48e2f52.jpg"); }
@@ -268,6 +282,8 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-thumb-894fba8c28248d92 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-894fba8c28248d92.jpg"); }
 .map-thumb-b9348d94a760a2be { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b9348d94a760a2be.jpg"); }
 .map-thumb-2b8069ab8a79a16e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2b8069ab8a79a16e.jpg"); }
+.map-thumb-94cf40cdd21be25d { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-94cf40cdd21be25d.jpg"); }
+.map-thumb-135b7414356771e7 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-135b7414356771e7.jpg"); }
 .map-thumb-c26b826aa2832808 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-c26b826aa2832808.jpg"); }
 .map-thumb-4451bcd297c6f0e2 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-4451bcd297c6f0e2.jpg"); }
 .map-thumb-c7f90fb93a81bc9e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-c7f90fb93a81bc9e.jpg"); }
@@ -279,6 +295,9 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-thumb-270b062e99ddf21e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-270b062e99ddf21e.jpg"); }
 .map-thumb-5fffefc152c603c3 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5fffefc152c603c3.jpg"); }
 .map-thumb-202c0ae47276af69 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-202c0ae47276af69.jpg"); }
+.map-thumb-2f345a0621f5f5b5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2f345a0621f5f5b5.jpg"); }
+.map-thumb-9fd057c36d31af83 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-9fd057c36d31af83.jpg"); }
+.map-thumb-807010499f61c311 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-807010499f61c311.jpg"); }
 .map-thumb-6415f35271976d97 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-6415f35271976d97.jpg"); }
 .map-thumb-d45eb9e1c8ebd2e5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d45eb9e1c8ebd2e5.jpg"); }
 .map-thumb-b5ef0d7b53a16a03 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b5ef0d7b53a16a03.jpg"); }
@@ -318,14 +337,24 @@ button:disabled { cursor: default; }
 .vote-heading, .vote-stat { justify-content: center; }
 .vote-timer, .vote-meta { align-items: center; }
 .vote-count, .vote-percent { line-height: 1.1; }
-.vote-meta { margin-top: 7px; }
-</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div><div class="root"><div id="sw_root"><div class="menu-box"><div class="window-header"><div id="sw_vote_heading" class="vote-heading hidden"><span id="sw_vote_eyebrow" class="vote-eyebrow"></span><span id="sw_vote_title" class="vote-title"></span></div><span id="sw_brand" class="window-title"></span><span id="sw_operator" class="operator"></span><div id="sw_vote_timer_box" class="vote-timer hidden"><span class="vote-clock">○</span><span id="sw_vote_timer" class="vote-timer-text"></span></div><button id="sw_close" class="close-btn"><span id="sw_close_text"></span></button></div><div class="panes"><div id="sw_sidebar" class="sidebar-nav"><span id="sw_navigation" class="nav-heading"></span><div class="categories"><button id="sw_category0" class="category"><span id="sw_category0_text"></span></button><button id="sw_category1" class="category"><span id="sw_category1_text"></span></button><button id="sw_category2" class="category"><span id="sw_category2_text"></span></button><button id="sw_category3" class="category"><span id="sw_category3_text"></span></button><button id="sw_category4" class="category"><span id="sw_category4_text"></span></button></div><span id="sw_sidebar_hint" class="sidebar-hint"></span></div><div class="workspace"><div class="content"><span id="sw_context" class="breadcrumb"></span><div class="heading"><span id="sw_title" class="menu-title"></span><span id="sw_count" class="count-badge"></span></div><div id="sw_comment" class="menu-comment"><span id="sw_comment_text"></span></div><span id="sw_section" class="section-label"></span><div class="menu-items"><button id="sw_item0" class="item"><div id="sw_item0_thumbnail" class="map-thumbnail hidden"><span id="sw_item0_no_image" class="no-image"></span><div id="sw_item0_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item0_text" class="item-text"></span><span id="sw_item0_comment" class="item-comment"></span><div id="sw_item0_vote_meta" class="vote-meta hidden"><span id="sw_item0_ckz_badge" class="vote-tier"></span><span id="sw_item0_vnl_badge" class="vote-tier"></span><span id="sw_item0_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item0_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item0_ckz_nub_tier" class="map-tier"></span><span id="sw_item0_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item0_vnl_nub_tier" class="map-tier"></span><span id="sw_item0_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item0_action" class="item-action"></span><div id="sw_item0_vote_stat" class="vote-stat hidden"><span id="sw_item0_votes" class="vote-count"></span><span id="sw_item0_percent" class="vote-percent"></span></div></button><button id="sw_item1" class="item"><div id="sw_item1_thumbnail" class="map-thumbnail hidden"><span id="sw_item1_no_image" class="no-image"></span><div id="sw_item1_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item1_text" class="item-text"></span><span id="sw_item1_comment" class="item-comment"></span><div id="sw_item1_vote_meta" class="vote-meta hidden"><span id="sw_item1_ckz_badge" class="vote-tier"></span><span id="sw_item1_vnl_badge" class="vote-tier"></span><span id="sw_item1_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item1_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item1_ckz_nub_tier" class="map-tier"></span><span id="sw_item1_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item1_vnl_nub_tier" class="map-tier"></span><span id="sw_item1_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item1_action" class="item-action"></span><div id="sw_item1_vote_stat" class="vote-stat hidden"><span id="sw_item1_votes" class="vote-count"></span><span id="sw_item1_percent" class="vote-percent"></span></div></button><button id="sw_item2" class="item"><div id="sw_item2_thumbnail" class="map-thumbnail hidden"><span id="sw_item2_no_image" class="no-image"></span><div id="sw_item2_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item2_text" class="item-text"></span><span id="sw_item2_comment" class="item-comment"></span><div id="sw_item2_vote_meta" class="vote-meta hidden"><span id="sw_item2_ckz_badge" class="vote-tier"></span><span id="sw_item2_vnl_badge" class="vote-tier"></span><span id="sw_item2_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item2_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item2_ckz_nub_tier" class="map-tier"></span><span id="sw_item2_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item2_vnl_nub_tier" class="map-tier"></span><span id="sw_item2_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item2_action" class="item-action"></span><div id="sw_item2_vote_stat" class="vote-stat hidden"><span id="sw_item2_votes" class="vote-count"></span><span id="sw_item2_percent" class="vote-percent"></span></div></button><button id="sw_item3" class="item"><div id="sw_item3_thumbnail" class="map-thumbnail hidden"><span id="sw_item3_no_image" class="no-image"></span><div id="sw_item3_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item3_text" class="item-text"></span><span id="sw_item3_comment" class="item-comment"></span><div id="sw_item3_vote_meta" class="vote-meta hidden"><span id="sw_item3_ckz_badge" class="vote-tier"></span><span id="sw_item3_vnl_badge" class="vote-tier"></span><span id="sw_item3_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item3_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item3_ckz_nub_tier" class="map-tier"></span><span id="sw_item3_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item3_vnl_nub_tier" class="map-tier"></span><span id="sw_item3_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item3_action" class="item-action"></span><div id="sw_item3_vote_stat" class="vote-stat hidden"><span id="sw_item3_votes" class="vote-count"></span><span id="sw_item3_percent" class="vote-percent"></span></div></button><button id="sw_item4" class="item"><div id="sw_item4_thumbnail" class="map-thumbnail hidden"><span id="sw_item4_no_image" class="no-image"></span><div id="sw_item4_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item4_text" class="item-text"></span><span id="sw_item4_comment" class="item-comment"></span><div id="sw_item4_vote_meta" class="vote-meta hidden"><span id="sw_item4_ckz_badge" class="vote-tier"></span><span id="sw_item4_vnl_badge" class="vote-tier"></span><span id="sw_item4_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item4_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item4_ckz_nub_tier" class="map-tier"></span><span id="sw_item4_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item4_vnl_nub_tier" class="map-tier"></span><span id="sw_item4_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item4_action" class="item-action"></span><div id="sw_item4_vote_stat" class="vote-stat hidden"><span id="sw_item4_votes" class="vote-count"></span><span id="sw_item4_percent" class="vote-percent"></span></div></button></div></div><div class="menu-footer"><button id="sw_home" class="nav-btn"><span id="sw_home_text"></span></button><button id="sw_back" class="nav-btn"><span id="sw_back_text"></span></button><span id="sw_footer" class="footer-text"></span><button id="sw_prev" class="page-btn"><span id="sw_prev_text"></span></button><span id="sw_page" class="page-text"></span><button id="sw_next" class="page-btn"><span id="sw_next_text"></span></button></div></div></div></div></div></div><div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>
+#sw_root.map-vote { justify-content: flex-start; }
+.map-vote:not(.vote-active) .menu-box { pointer-events: none; }
+.map-vote .workspace { flex: none; width: 100%; }
+.map-vote .item-body, .map-vote .vote-heading { line-height: 1.24; }
+.map-vote .keep-hint, .map-vote .keep-title, .vote-title { overflow: hidden; }
+.map-vote .keep-thumbnail, .map-vote .vote-key { justify-content: center; align-items: center; }
+.vote-clock > div { position: absolute; }
+.clock-minute { left: 50%; transform: translateX(-50%); }
+.map-vote .page-btn span, .map-vote .close-btn span { line-height: 1; }
+.map-vote .item-text { font-family: "Noto Sans Mono CJK SC", monospace; }
+.map-vote .item, .map-vote .close-btn, .map-vote .page-btn { padding-block: 0; }
+</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div><div class="root"><div id="sw_root"><div class="menu-box"><div class="window-header"><div id="sw_vote_heading" class="vote-heading hidden"><span id="sw_vote_eyebrow" class="vote-eyebrow"></span><span id="sw_vote_title" class="vote-title"></span></div><span id="sw_brand" class="window-title"></span><span id="sw_operator" class="operator"></span><div id="sw_vote_timer_box" class="vote-timer hidden"><div class="vote-clock"><div class="clock-minute"></div><div class="clock-hour"></div></div><span id="sw_vote_timer" class="vote-timer-text"></span></div><button id="sw_close" class="close-btn"><span id="sw_close_text"></span></button></div><div class="panes"><div id="sw_sidebar" class="sidebar-nav"><span id="sw_navigation" class="nav-heading"></span><div class="categories"><button id="sw_category0" class="category"><span id="sw_category0_text"></span></button><button id="sw_category1" class="category"><span id="sw_category1_text"></span></button><button id="sw_category2" class="category"><span id="sw_category2_text"></span></button><button id="sw_category3" class="category"><span id="sw_category3_text"></span></button><button id="sw_category4" class="category"><span id="sw_category4_text"></span></button></div><span id="sw_sidebar_hint" class="sidebar-hint"></span></div><div class="workspace"><div class="content"><span id="sw_context" class="breadcrumb"></span><div class="heading"><span id="sw_title" class="menu-title"></span><span id="sw_count" class="count-badge"></span></div><div id="sw_comment" class="menu-comment"><span id="sw_comment_text"></span></div><span id="sw_section" class="section-label"></span><div class="menu-items"><button id="sw_item0" class="item"><div id="sw_item0_thumbnail" class="map-thumbnail hidden"><span id="sw_item0_no_image" class="no-image"></span><div id="sw_item0_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item0_text" class="item-text"></span><span id="sw_item0_comment" class="item-comment"></span><div id="sw_item0_vote_meta" class="vote-meta hidden"><span id="sw_item0_ckz_badge" class="vote-tier"></span><span id="sw_item0_vnl_badge" class="vote-tier"></span></div></div><div id="sw_item0_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item0_ckz_nub_tier" class="map-tier"></span><span id="sw_item0_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item0_vnl_nub_tier" class="map-tier"></span><span id="sw_item0_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item0_action" class="item-action"></span><div id="sw_item0_vote_stat" class="vote-stat hidden"><span id="sw_item0_votes" class="vote-count"></span><span id="sw_item0_percent" class="vote-percent"></span></div></button><button id="sw_item1" class="item"><div id="sw_item1_thumbnail" class="map-thumbnail hidden"><span id="sw_item1_no_image" class="no-image"></span><div id="sw_item1_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item1_text" class="item-text"></span><span id="sw_item1_comment" class="item-comment"></span><div id="sw_item1_vote_meta" class="vote-meta hidden"><span id="sw_item1_ckz_badge" class="vote-tier"></span><span id="sw_item1_vnl_badge" class="vote-tier"></span></div></div><div id="sw_item1_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item1_ckz_nub_tier" class="map-tier"></span><span id="sw_item1_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item1_vnl_nub_tier" class="map-tier"></span><span id="sw_item1_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item1_action" class="item-action"></span><div id="sw_item1_vote_stat" class="vote-stat hidden"><span id="sw_item1_votes" class="vote-count"></span><span id="sw_item1_percent" class="vote-percent"></span></div></button><button id="sw_item2" class="item"><div id="sw_item2_thumbnail" class="map-thumbnail hidden"><span id="sw_item2_no_image" class="no-image"></span><div id="sw_item2_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item2_text" class="item-text"></span><span id="sw_item2_comment" class="item-comment"></span><div id="sw_item2_vote_meta" class="vote-meta hidden"><span id="sw_item2_ckz_badge" class="vote-tier"></span><span id="sw_item2_vnl_badge" class="vote-tier"></span></div></div><div id="sw_item2_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item2_ckz_nub_tier" class="map-tier"></span><span id="sw_item2_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item2_vnl_nub_tier" class="map-tier"></span><span id="sw_item2_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item2_action" class="item-action"></span><div id="sw_item2_vote_stat" class="vote-stat hidden"><span id="sw_item2_votes" class="vote-count"></span><span id="sw_item2_percent" class="vote-percent"></span></div></button><button id="sw_item3" class="item"><div id="sw_item3_thumbnail" class="map-thumbnail hidden"><span id="sw_item3_no_image" class="no-image"></span><div id="sw_item3_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item3_text" class="item-text"></span><span id="sw_item3_comment" class="item-comment"></span><div id="sw_item3_vote_meta" class="vote-meta hidden"><span id="sw_item3_ckz_badge" class="vote-tier"></span><span id="sw_item3_vnl_badge" class="vote-tier"></span></div></div><div id="sw_item3_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item3_ckz_nub_tier" class="map-tier"></span><span id="sw_item3_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item3_vnl_nub_tier" class="map-tier"></span><span id="sw_item3_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item3_action" class="item-action"></span><div id="sw_item3_vote_stat" class="vote-stat hidden"><span id="sw_item3_votes" class="vote-count"></span><span id="sw_item3_percent" class="vote-percent"></span></div></button><button id="sw_item4" class="item"><div id="sw_item4_thumbnail" class="map-thumbnail hidden"><span id="sw_item4_no_image" class="no-image"></span><div id="sw_item4_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item4_text" class="item-text"></span><span id="sw_item4_comment" class="item-comment"></span><div id="sw_item4_vote_meta" class="vote-meta hidden"><span id="sw_item4_ckz_badge" class="vote-tier"></span><span id="sw_item4_vnl_badge" class="vote-tier"></span></div></div><div id="sw_item4_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item4_ckz_nub_tier" class="map-tier"></span><span id="sw_item4_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item4_vnl_nub_tier" class="map-tier"></span><span id="sw_item4_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item4_action" class="item-action"></span><div id="sw_item4_vote_stat" class="vote-stat hidden"><span id="sw_item4_votes" class="vote-count"></span><span id="sw_item4_percent" class="vote-percent"></span></div></button><button id="sw_keep" class="item keep-row hidden"><div class="map-thumbnail keep-thumbnail"><div class="vote-clock"><div class="clock-minute"></div><div class="clock-hour"></div></div></div><div class="item-body"><span id="sw_keep_text" class="keep-title"></span><span id="sw_keep_hint" class="keep-hint"></span></div><div class="vote-stat"><span id="sw_keep_votes" class="vote-count"></span><span id="sw_keep_percent" class="vote-percent"></span></div></button></div></div><div class="menu-footer"><button id="sw_home" class="nav-btn"><span id="sw_home_text"></span></button><button id="sw_back" class="nav-btn"><span id="sw_back_text"></span></button><div class="vote-key"><span>E</span></div><span id="sw_footer" class="footer-text"></span><button id="sw_prev" class="page-btn"><span id="sw_prev_text"></span></button><span id="sw_page" class="page-text"></span><button id="sw_next" class="page-btn"><span id="sw_next_text"></span></button></div></div></div></div></div></div><div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>
 const $ = id => document.getElementById(id);
 const text = (id, value) => { $(id).textContent = value; };
 const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
 const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
 const thumbnailClasses = {};
-Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) votePage(); else render(); });
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) drawVoteCard(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
 const voteMode = true;
 const stack = [];
@@ -343,69 +372,78 @@ function reservation() {
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
 }
 
-// Demonstration only: the browser preview simulates the RTV ballot card, countdown and E hold.
-const voteSample = [
- {name:'kz_angina', author:'Author unavailable', ckzNub:1, vnlNub:2, votes:2},
- {name:'kz_angina_x', author:'', ckzNub:2, vnlNub:4, votes:1},
- {name:'kz_antimony', author:'', ckzNub:4, vnlNub:5, votes:0},
- {name:'kz_asteroid_beach', author:'', ckzNub:5, vnlNub:3, votes:3},
- {name:'kz_avalon', author:'', ckzNub:3, vnlNub:6, votes:2}
-];
-let voteIndex=0, voteClock=58, voteInterval=null, voteHoldTimer=null, voteHolding=false;
+// Sample data only. Hold E to enable the pointer, never to submit a choice.
+const english = new URLSearchParams(location.search).get('lang')==='en';
+const voteMaps=maps.map(([name,id],i)=>({
+ name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
+}));
+const keep={name:english?'Keep current map':'保持当前地图',votes:1};
+const votePages=Math.ceil(voteMaps.length/5);
+let voteIndex=0, voteClock=58, voteInterval=null;
 function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
-function drawVoteCard() {
- const total=voteSample.reduce((sum,v)=>sum+v.votes,0);
- for(let i=0;i<voteSample.length;i++) {
-  const row=$('sw_item'+i);
-  row.classList.toggle('selected',i===voteIndex);
-  text('sw_item'+i+'_votes',String(voteSample[i].votes));
-  text('sw_item'+i+'_percent',(total?Math.round(voteSample[i].votes*100/total):0)+'%');
- }
- text('sw_vote_timer',Math.floor(Math.max(0,voteClock)/60)+':'+String(Math.max(0,voteClock)%60).padStart(2,'0'));
-}
 function votePage() {
- clearInterval(voteInterval); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; voteClock=58; voteIndex=0;
- $('sw_root').className='map-vote single-page'; $('sw_root').classList.remove('hidden'); $('reopen').style.display='none';
- $('sw_sidebar').classList.add('hidden'); $('sw_comment').classList.add('hidden'); $('sw_home').classList.add('hidden'); $('sw_back').classList.add('hidden');
- for(let i=0;i<5;i++) $('sw_category'+i).classList.add('hidden');
- $('sw_vote_heading').classList.remove('hidden'); $('sw_vote_timer_box').classList.remove('hidden');
- text('sw_vote_eyebrow','MAP VOTE'); text('sw_vote_title','Pick the next map'); text('sw_close_text','×');
- text('sw_footer','W/S Select   ·   Hold E to vote   ·   Click to vote'); text('sw_page','1 / 1');
- for(let i=0;i<voteSample.length;i++) {
-  const v=voteSample[i], row=$('sw_item'+i);
-  row.className='item'+(i===voteIndex?' selected':''); row.disabled=false;
-  $('sw_item'+i+'_thumbnail').classList.remove('hidden'); $('sw_item'+i+'_tiers').classList.add('hidden');
-  $('sw_item'+i+'_vote_meta').classList.remove('hidden'); $('sw_item'+i+'_vote_stat').classList.remove('hidden');
-  $('sw_item'+i+'_comment').classList.add('hidden'); $('sw_item'+i+'_action').classList.add('hidden');
-  $('sw_item'+i+'_artwork').className='map-artwork '+(thumbnailClasses[maps[i][1]]||'');
-  text('sw_item'+i+'_no_image','No preview'); text('sw_item'+i+'_text',v.name); text('sw_item'+i+'_comment','');
-  for(const [suffix,tier,label] of [['ckz_badge',v.ckzNub,'CKZ NUB '],['vnl_badge',v.vnlNub,'VNL NUB ']]) {
-   const badge=$('sw_item'+i+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
-  }
-  text('sw_item'+i+'_vote_info',v.author||''); $('sw_item'+i+'_vote_info').classList.toggle('hidden',!v.author);
-  row.onclick=()=>castPreviewVote(i);
- }
+ clearInterval(voteInterval); voteClock=58; voteIndex=0;
+ $('sw_root').className='map-vote'; $('reopen').style.display='none';
+ $('sw_root').classList.toggle('single-page',votePages===1);
+ for(const id of ['sw_sidebar','sw_comment','sw_home','sw_back']) $(id).classList.add('hidden');
+ for(const id of ['sw_vote_heading','sw_vote_timer_box','sw_keep']) $(id).classList.remove('hidden');
+ text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
+ text('sw_close_text','×'); text('sw_prev_text','‹'); text('sw_next_text','›');
+ text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
+ text('sw_keep_text',keep.name); text('sw_keep_hint',english?'Time limit stays the same':'继续游玩，剩余时间不变');
+ $('sw_prev').onclick=()=>{voteIndex--;drawVoteCard();};
+ $('sw_next').onclick=()=>{voteIndex++;drawVoteCard();};
+ $('sw_keep').onclick=()=>castPreviewVote(keep);
+ $('sw_close').onclick=closeVote;
  drawVoteCard();
- voteInterval=setInterval(()=>{ if(voteClock>0) voteClock--; drawVoteCard(); },1000);
+ voteInterval=setInterval(()=>{voteClock--;drawVoteClock();if(voteClock<=0) closeVote();},1000);
 }
-function castPreviewVote(index) {
- if($('sw_root').classList.contains('hidden')) return;
- clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; clearInterval(voteInterval); voteInterval=null;
- for(let i=0;i<voteSample.length;i++) $('sw_item'+i).classList.remove('holding');
- voteSample[index].votes++;
- toast('已投票：'+voteSample[index].name+'（预览，真实 HUD 投完会关闭）');
+function drawVoteClock() {
+ text('sw_vote_timer',Math.floor(voteClock/60)+':'+String(voteClock%60).padStart(2,'0'));
+}
+function drawVoteCard() {
+ const total=voteMaps.reduce((sum,v)=>sum+v.votes,keep.votes);
+ function stats(id,v) {
+  text(id+'_votes',v.votes);
+  text(id+'_percent',(total?Math.round(v.votes*100/total):0)+'%');
+ }
+ stats('sw_keep',keep); drawVoteClock();
+ text('sw_page',(voteIndex+1)+' / '+votePages);
+ for(const [id,off] of [['sw_prev',voteIndex===0],['sw_next',voteIndex===votePages-1]]) {
+  $(id).disabled=off; $(id).classList.toggle('disabled',off);
+ }
+ for(let i=0;i<5;i++) {
+  const id='sw_item'+i, row=$(id), v=voteMaps[voteIndex*5+i];
+  row.classList.toggle('hidden',!v); row.disabled=!v;
+  if(!v) continue;
+  for(const suffix of ['thumbnail','vote_meta','vote_stat']) $(id+'_'+suffix).classList.remove('hidden');
+  $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.id]||'');
+  text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); stats(id,v);
+  for(const [suffix,tier,label] of [['ckz_badge',v.ckz,'CKZ NUB '],['vnl_badge',v.vnl,'VNL NUB ']]) {
+   const badge=$(id+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  row.onclick=()=>castPreviewVote(v);
+ }
+}
+function closeVote() {
+ clearInterval(voteInterval);
+ $('sw_root').classList.remove('vote-active');
  $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
 }
-window.addEventListener('keydown',event=>{
- if(!voteMode || $('sw_root').classList.contains('hidden')) return;
- const key=event.key.toLowerCase();
- if(key==='w'||key==='s') { event.preventDefault(); if(voteHolding) return; voteIndex=(voteIndex+(key==='s'?1:-1)+voteSample.length)%voteSample.length; drawVoteCard(); }
- if(key==='e' && !voteHolding) { event.preventDefault(); voteHolding=true; const index=voteIndex; $('sw_item'+index).classList.add('holding'); voteHoldTimer=setTimeout(()=>{ voteHoldTimer=null; voteHolding=false; castPreviewVote(index); },800); }
-});
-window.addEventListener('keyup',event=>{
- if(!voteMode) return;
- if(event.key.toLowerCase()==='e' && voteHolding) { event.preventDefault(); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; $('sw_item'+voteIndex).classList.remove('holding'); }
-});
+function castPreviewVote(choice) {
+ if(!$('sw_root').classList.contains('vote-active')) return;
+ closeVote(); toast((english?'You voted for ':'已投票给 ')+choice.name);
+}
+if(voteMode) {
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.menu-box') && !$('sw_root').classList.contains('vote-active')) event.stopPropagation();
+ },true);
+ window.addEventListener('keydown',event=>{
+  if(event.code==='KeyE' && !event.repeat && !$('sw_root').classList.contains('hidden')) $('sw_root').classList.add('vote-active');
+ });
+ window.addEventListener('keyup',event=>{if(event.code==='KeyE') $('sw_root').classList.remove('vote-active');});
+ window.addEventListener('blur',()=>$('sw_root').classList.remove('vote-active'));
+}
 function players() { push('玩家操作','选择在线玩家进行管理或观战。受保护的玩家仅可观战。',people.map((name,i)=>item(name+' ['+(i%2?'CT':'SPEC')+']',i===0?'目标受免疫等级保护。':'#'+i+'  ·  7656119800000000'+i,()=>actions(name),false,i===0))); }
 function actions(name) { push('操作: '+name,'当前目标 · '+name,[
  item('观战该玩家','加入观战队伍，并切换至该玩家的第一人称视角',()=>{toast('正在观战 '+name);$('sw_root').classList.add('hidden');$('reopen').style.display='block';}),
@@ -496,10 +534,16 @@ $('sw_prev').onclick=()=>{stack.at(-1).page--;render();}; $('sw_next').onclick=(
 $('sw_back').onclick=()=>{stack.pop();render();};
 $('sw_close').onclick=()=>{$('sw_root').classList.add('hidden');$('reopen').style.display='block';};
 $('reopen').onclick=()=>{$('reopen').style.display='none';home();};
-function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
+function resize(){
+ if(voteMode) {
+  const scale=innerHeight/1080;
+  $('stage').style.width=(innerWidth/scale)+'px';
+  $('stage').style.transform='scale('+scale+')'; return;
+ }
+ const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
 window.addEventListener('resize',resize);home();resize();
 
 if(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }
 
-if(voteMode) { document.querySelector('.preview-note').textContent='RTV 选票预览 · 示例票数、倒计时与长按 E 仅用于预览 · 游戏内由 !rtv 触发'; text('reopen','重新打开 !rtv'); }
+if(voteMode) { document.querySelector('.preview-note').textContent=english?'RTV preview · Sample data · Hold E and click to vote':'RTV 选票预览 · 示例数据 · 按住 E 并点击选项投票'; text('reopen',english?'Reopen !rtv':'重新打开 !rtv'); }
 </script></html>
