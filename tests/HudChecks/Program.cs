@@ -55,6 +55,17 @@ Check(search.ResolveButton("sw_item0") == maps[5] && search.ResolveButton("sw_it
     "The last prefix match is selectable on page two without stale rows");
 search.UseKeyDown = false;
 Check(search.ResolveButton("sw_item0") is null, "Releasing E prevents an accidental reservation");
+var change = new HudMenuFrame(new MenuDefinition { Id = "force", Title = "kz_a", Layout = MenuLayout.MapChangePicker, PageSize = 5 });
+change.Populate([.. maps]);
+Check(change.IsCompactMapMenu && !change.WantsInput && change.ResolveButton("sw_item0") is null
+    && change.PageCount == 2 && change.PageItems.Length == 5, "Admin search is passive and shows five maps per page");
+change.UseKeyDown = true;
+Check(change.ResolveButton("sw_keep") is null && change.ResolveButton("sw_item4") == maps[4], "Admin can only choose a map");
+change.Page = 1;
+change.Populate([.. maps]);
+Check(change.ResolveButton("sw_item0") == maps[5] && change.ResolveButton("sw_item1") is null, "Page two selects the sixth map");
+change.UseKeyDown = false;
+Check(change.ResolveButton("sw_item0") is null, "Releasing E prevents a forced change");
 using var proxy = new MenuServiceProxy(legacy);
 Check(proxy.IsAvailable && !proxy.IsCustomHudAvailable && !proxy.UsesHud, "Classic fallback cannot satisfy a HUD-only consumer");
 var services = new ServiceCollection();

@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Add `MapChangePicker` for administrator `!map` searches with localized immediate-change labels and the existing compact hold-E controls.
+
 - Show `!yd` name-prefix results on the left with five maps per page. Hold E and click to reserve. Exact names and IDs still reserve directly.
 
 ### Live RTV ballot HUD

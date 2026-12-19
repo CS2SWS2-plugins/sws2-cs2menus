@@ -460,7 +460,12 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         var mapPicker = menu.Layout == MenuLayout.MapPicker;
         var mapVote = menu.Layout == MenuLayout.MapVote;
-        var prefixPicker = menu.Layout == MenuLayout.MapPrefixPicker;
+        var (eyebrowKey, footerKey) = menu.Layout switch
+        {
+            MenuLayout.MapPrefixPicker => ("cs2menus.hud.reserve.eyebrow", "cs2menus.hud.reserve.footer"),
+            MenuLayout.MapChangePicker => ("cs2menus.hud.change.eyebrow", "cs2menus.hud.change.footer"),
+            _ => ("cs2menus.hud.vote.eyebrow", "cs2menus.hud.vote.footer")
+        };
         var compact = frame.IsCompactMapMenu;
         frame.Populate(visibleOptions);
         var localizer = _core.Translation.GetPlayerLocalizer(player);
@@ -505,7 +510,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         SetTextLocked(session, "sw_operator", player.Name);
         SetTextLocked(session, "sw_context", string.Join("  /  ", session.Stack.TakeLast(3).Select(item => item.Menu.Title)));
         SetTextLocked(session, "sw_title", menu.Title);
-        SetTextLocked(session, "sw_vote_eyebrow", localizer[prefixPicker ? "cs2menus.hud.reserve.eyebrow" : "cs2menus.hud.vote.eyebrow"]);
+        SetTextLocked(session, "sw_vote_eyebrow", localizer[eyebrowKey]);
         SetTextLocked(session, "sw_vote_title", menu.Title);
         SetTextLocked(session, "sw_vote_timer", menu.Comment ?? string.Empty);
         SetTextLocked(session, "sw_page", $"{frame.Page + 1} / {frame.PageCount}");
@@ -513,8 +518,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         SetTextLocked(session, "sw_section", localizer[menu.Layout == MenuLayout.Confirmation
             ? "cs2menus.hud.confirmation" : mapPicker ? "cs2menus.hud.maps" : "cs2menus.hud.section"]);
         SetTextLocked(session, "sw_comment_text", menu.Comment ?? string.Empty);
-        SetTextLocked(session, "sw_footer", localizer[prefixPicker ? "cs2menus.hud.reserve.footer"
-            : mapVote ? "cs2menus.hud.vote.footer" : "cs2menus.hud.footer"]);
+        SetTextLocked(session, "sw_footer", localizer[compact ? footerKey : "cs2menus.hud.footer"]);
         SetTextLocked(session, "sw_back_text", KeepOnOneLine(localizer["cs2menus.hud.back"]));
         SetTextLocked(session, "sw_home_text", localizer["cs2menus.hud.home"]);
         SetTextLocked(session, "sw_close_text", compact ? "×" : localizer["cs2menus.hud.close"]);

@@ -13,7 +13,9 @@ public enum MenuLayout
     /// <summary>Live RTV ballot with thumbnails, vote totals and a server-driven countdown in Comment.</summary>
     MapVote,
     /// <summary>Compact, hold-E reservation picker for a map name prefix.</summary>
-    MapPrefixPicker
+    MapPrefixPicker,
+    /// <summary>Compact, hold-E picker for an immediate administrator map change.</summary>
+    MapChangePicker
 }
 
 /// <summary>Optional action styling supplied through an option's Tag.

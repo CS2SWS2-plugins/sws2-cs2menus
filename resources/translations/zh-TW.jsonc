@@ -47,6 +47,8 @@
   "cs2menus.hud.tier_unknown": "{0} 未定級",
   "cs2menus.hud.reserve.eyebrow": "地圖預定",
   "cs2menus.hud.reserve.footer": "按住並點擊地圖預定",
+  "cs2menus.hud.change.eyebrow": "管理員 · 強制換圖",
+  "cs2menus.hud.change.footer": "按住並點擊立即換圖",
   "cs2menus.hud.vote.eyebrow": "地圖投票",
   "cs2menus.hud.vote.footer": "按住並點擊選項投票",
   "cs2menus.hud.vote.tier": "{0} T{1}",

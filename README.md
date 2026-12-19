@@ -98,6 +98,7 @@ HUD ID 与 mapmanager 中的地图工坊 ID 不同；本插件不会从地图标
 | --- | --- | --- |
 | `!admin` | 左侧玩家/地图/封禁/服务器管理分类，右侧列表与确认 | admin 校验权限并执行动作，地图操作交给 mapmanager |
 | `!yd` | 四张地图一页，截图、四类评分；选择后关闭 | rockthevote 记录预定 |
+| 管理员 `!map kz_a` | 左侧 `MapChangePicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 点击立即强制换图 | admin 在选择时复查权限，由 mapmanager 接管换图 |
 | `!yd kz_a` 等名称前缀 | 左侧 `MapPrefixPicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 并点击地图预定 | rockthevote 根据名称开头筛选，选择后记录预定 |
 | 无预定 `!rtv` 达到门槛 | 左侧半透明 `MapVote` 面板每页最多五张地图，显示倒计时、CKZ NUB 与 VNL NUB 彩色等级、票数和百分比。每页下方固定「保持当前地图」。按住 E 并点击投票，松开 E 恢复视角。提交后关闭本人面板 | rockthevote 统计多数/平票随机并推送实时数据，mapmanager 换图 |
 
@@ -119,7 +120,7 @@ python3 tools/build_hud_preview.py
 
 离线图片映射、缓存处理和编译步骤见 [截图说明](workshop/README.md#map-reservation-pictures)。随后重新编译 XML、两个 CSS 文件及图片，更新同一个 HUD addon，客户端重连。仅改评分/显示名称无需重做截图，稳定 ID 改变时需更新图片映射。
 
-浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 、[前缀搜索预览](preview/index.html?menu=prefix&prefix=kz_a) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览中按住 E 可点击地图、保持当前地图、翻页或关闭。单独长按不会投票。打开 `preview/rtv-vote.html?lang=en` 可查看英文选票。
+浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 、[预定搜索预览](preview/index.html?menu=prefix&prefix=kz_a)、[强制换图预览](preview/index.html?menu=map&prefix=kz_a) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览中按住 E 可点击地图、保持当前地图、翻页或关闭。单独长按不会投票。打开 `preview/rtv-vote.html?lang=en` 可查看英文选票。
 
 ## 常见问题与升级
 

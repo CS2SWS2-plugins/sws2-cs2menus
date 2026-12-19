@@ -89,7 +89,8 @@ const thumbnailClasses = {};
 Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(compactMode) drawCompactCard(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
 const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';
-const prefixMode = !voteMode && new URLSearchParams(location.search).get('menu')==='prefix';
+const forceMode = !voteMode && new URLSearchParams(location.search).get('menu')==='map';
+const prefixMode = forceMode || (!voteMode && new URLSearchParams(location.search).get('menu')==='prefix');
 const prefix = (new URLSearchParams(location.search).get('prefix')||'kz_a').trim();
 const compactMode = voteMode || prefixMode;
 const stack = [];
@@ -107,7 +108,7 @@ function reservation() {
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
 }
 
-// Sample data only. Both compact layouts use hold-E mouse interaction.
+// Sample data only. Compact layouts use hold-E mouse interaction.
 const english = new URLSearchParams(location.search).get('lang')==='en';
 const compactMaps=maps.map(([name,id],i)=>({
  name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
@@ -125,9 +126,9 @@ function compactPage() {
  $('sw_vote_heading').classList.remove('hidden');
  for(const id of ['sw_vote_timer_box','sw_keep']) $(id).classList.toggle('hidden',prefixMode);
  if(prefixMode) {
-  text('sw_vote_eyebrow',english?'MAP RESERVATION':'地图预定');
+  text('sw_vote_eyebrow',forceMode?(english?'ADMIN · FORCE MAP CHANGE':'管理员 · 强制换图'):(english?'MAP RESERVATION':'地图预定'));
   text('sw_vote_title',prefix+' · '+(english?'Matches: '+compactMaps.length:'匹配 '+compactMaps.length+' 张地图'));
-  text('sw_footer',english?'Hold and click to reserve':'按住并点击地图预定');
+  text('sw_footer',forceMode?(english?'Hold and click to change now':'按住并点击立即换图'):(english?'Hold and click to reserve':'按住并点击地图预定'));
  } else {
   text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
   text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
@@ -177,7 +178,7 @@ function closeCompact() {
 function selectCompactMap(choice) {
  if(!$('sw_root').classList.contains('vote-active')) return;
  closeCompact();
- const message=prefixMode?(english?'Reserved ':'已预定 '):(english?'You voted for ':'已投票给 ');
+ const message=forceMode?(english?'Changing map to ':'正在切换到 '):prefixMode?(english?'Reserved ':'已预定 '):(english?'You voted for ':'已投票给 ');
  toast(message+choice.name);
 }
 if(compactMode) {
@@ -288,7 +289,10 @@ function resize(){
  }
  const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
 window.addEventListener('resize',resize);home();resize();
-if(prefixMode) {
+if(forceMode) {
+ document.querySelector('.preview-note').textContent='!map '+prefix+(english?' · Sample data · Hold E and click to change now':' · 示例数据 · 按住 E 并点击立即换图');
+ text('reopen',english?'Reopen !map':'重新打开 !map');
+} else if(prefixMode) {
  document.querySelector('.preview-note').textContent='!yd '+prefix+(english?' · Sample data · Hold E and click to reserve':' · 示例数据 · 按住 E 并点击地图预定');
  text('reopen',english?'Reopen !yd':'重新打开 !yd');
 }

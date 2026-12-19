@@ -12,7 +12,7 @@ internal sealed class HudMenuFrame(IMenuDefinition menu)
     public IMenuOptionDefinition[] PageItems { get; private set; } = [];
     public IMenuOptionDefinition? KeepOption { get; private set; }
     public bool UseKeyDown { get; set; }
-    public bool IsCompactMapMenu => Menu.Layout is MenuLayout.MapVote or MenuLayout.MapPrefixPicker;
+    public bool IsCompactMapMenu => Menu.Layout is MenuLayout.MapVote or MenuLayout.MapPrefixPicker or MenuLayout.MapChangePicker;
     public bool WantsInput => !IsCompactMapMenu || UseKeyDown;
 
     // Live tallies replace the definition every second, even while the player is clicking.

@@ -47,6 +47,8 @@
   "cs2menus.hud.tier_unknown": "{0} Unrated",
   "cs2menus.hud.reserve.eyebrow": "MAP RESERVATION",
   "cs2menus.hud.reserve.footer": "Hold and click to reserve",
+  "cs2menus.hud.change.eyebrow": "ADMIN · FORCE MAP CHANGE",
+  "cs2menus.hud.change.footer": "Hold and click to change now",
   "cs2menus.hud.vote.eyebrow": "MAP VOTE",
   "cs2menus.hud.vote.footer": "Hold and click to vote",
   "cs2menus.hud.vote.tier": "{0} T{1}",
