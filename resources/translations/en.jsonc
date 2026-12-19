@@ -44,5 +44,9 @@
   "cs2menus.hud.maps": "AVAILABLE MAPS · NUB: checkpoints / PRO: no checkpoints",
   "cs2menus.hud.no_image": "No preview",
   "cs2menus.hud.map_tier": "{0} Tier {1}",
-  "cs2menus.hud.tier_unknown": "{0} Unrated"
+  "cs2menus.hud.tier_unknown": "{0} Unrated",
+  "cs2menus.hud.vote.eyebrow": "MAP VOTE",
+  "cs2menus.hud.vote.footer": "W/S Select   ·   Hold E to vote   ·   Click to vote",
+  "cs2menus.hud.vote.tier": "{0} T{1}",
+  "cs2menus.hud.vote.tier_unknown": "{0} T?"
 }

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Live RTV ballot HUD
+
+- Add a dedicated `MapVote` layout: compact dark rounded card with an eyebrow, title, countdown pill, rounded translucent rows, packaged thumbnails, colored CKZ NUB and VNL NUB tier badges, large live vote totals and percentages. `!yd` and administrator menus keep their existing layouts.
+- Drive vote totals, percentages and the `m:ss` clock through `ReplaceCurrent` without rebuilding the player's HUD session; five maps fit on a page with compact ‹ page controls › when more are available.
+- Support mouse click to vote immediately, plus W/S to move the server-side highlight and holding E for 0.8 seconds to confirm the highlighted map. Releasing early, moving the highlight, changing pages or closing the HUD cancels the hold.
+- Add the `?menu=rtv` / `preview/rtv-vote.html` browser preview and keep HUD regression projects on the current SwiftlyS2 package.
+
 ### Custom HUD capability
 
 - Expose `IMenuService.IsCustomHudAvailable` through the active renderer, including mounted-layout readiness. Older providers default to false.

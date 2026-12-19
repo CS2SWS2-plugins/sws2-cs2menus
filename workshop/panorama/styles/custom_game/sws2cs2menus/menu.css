@@ -103,3 +103,87 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-tier { width: fill-parent-flow(1); margin: 2px 4px; padding: 3px 8px; border: 1px solid #98c8bc30; border-radius: 3px; color: #a8c4ba; font-size: 12px; text-align: center; white-space: nowrap; }
 
 .sidebar.map-picker .menu-box { width: 1160px; }
+
+/* RTV ballot card. It reuses the shared item slots while !yd and the admin menus keep the layout above. */
+.map-vote .menu-box {
+    width: 624px; height: 728px;
+    background-color: #191c1ef5; border: 1px solid #ffffff14; border-radius: 18px;
+    box-shadow: fill #000000a8 0px 18px 56px 0px; overflow: clip;
+}
+.map-vote .window-header {
+    width: 100%; height: 110px; padding: 22px 24px 0px 30px;
+    flow-children: right; border-bottom: 1px solid #ffffff12;
+}
+.map-vote .window-title, .map-vote .operator { visibility: collapse; }
+.vote-heading { width: fill-parent-flow(1); vertical-align: center; flow-children: down; }
+.vote-eyebrow { width: 100%; color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+.vote-title { width: 100%; margin-top: 8px; color: #f3f6f5; font-size: 28px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.vote-timer {
+    height: 42px; padding: 0px 17px 0px 14px; vertical-align: center;
+    flow-children: right; border-radius: 21px; background-color: #ffffff1a;
+}
+.vote-clock { vertical-align: center; margin-right: 7px; color: #cdd4d6; font-size: 20px; }
+.vote-timer-text { vertical-align: center; color: #f2f5f4; font-size: 18px; font-weight: bold; }
+.map-vote .close-btn {
+    width: 34px; height: 34px; margin-left: 10px; padding: 0px; vertical-align: center;
+    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+}
+.map-vote .close-btn Label { horizontal-align: center; vertical-align: center; padding: 0px; margin: 0px; color: #b8c0c2; font-size: 22px; font-weight: normal; }
+.map-vote .close-btn:hover { background-color: #ffffff24; }
+.map-vote .panes { width: 100%; height: fill-parent-flow(1); flow-children: down; }
+.map-vote .workspace { width: 100%; height: fill-parent-flow(1); flow-children: down; }
+.map-vote .content { width: 100%; height: fill-parent-flow(1); padding: 14px 24px 8px 24px; flow-children: down; }
+.map-vote .breadcrumb, .map-vote .heading, .map-vote .menu-comment, .map-vote .section-label { visibility: collapse; }
+.map-vote .menu-items { width: 100%; height: fill-parent-flow(1); padding-top: 0px; flow-children: down; }
+.map-vote .item {
+    width: 100%; height: 96px; margin-bottom: 9px; padding: 0px 18px 0px 16px;
+    flow-children: right; border-radius: 12px; border: 2px solid #ffffff00;
+    background-color: #ffffff12; transition-property: background-color; transition-duration: 0.08s;
+}
+.map-vote .item:hover { background-color: #ffffff20; }
+.map-vote .item:active { background-color: #ffffff2a; }
+.map-vote .item.selected { border: 2px solid #ffffff26; background-color: #ffffff1c; }
+.map-vote .item.selected:hover { background-color: #ffffff24; }
+.map-vote .item.holding {
+    border: 2px solid #8fe4a6;
+    animation-name: vote-hold; animation-duration: 0.8s; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.map-vote .map-thumbnail {
+    width: 104px; height: 58px; margin-right: 18px; vertical-align: center;
+    background-color: #252b2e; border-radius: 6px; overflow: clip;
+}
+.map-vote .no-image { color: #8b969a; font-size: 11px; }
+.map-vote .item-body { width: fill-parent-flow(1); vertical-align: center; flow-children: down; }
+.map-vote .item-text { width: 100%; color: #f1f5f4; font-size: 20px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.map-vote .item-comment, .map-vote .map-tiers, .map-vote .item-action { visibility: collapse; }
+.vote-meta { width: 100%; margin-top: 7px; flow-children: right; }
+.vote-tier {
+    margin-right: 8px; padding: 4px 10px; vertical-align: center; white-space: nowrap;
+    border: 1px solid #414b50; border-radius: 5px; background-color: #252b2e;
+    color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 0.4px;
+}
+.vote-tier.tier-green { border: 1px solid #3b7652; background-color: #1c3829; color: #8fe4a6; }
+.vote-tier.tier-lime { border: 1px solid #6f8a3e; background-color: #2b3620; color: #c9df8b; }
+.vote-tier.tier-amber { border: 1px solid #927135; background-color: #382f1c; color: #edc96b; }
+.vote-tier.tier-orange { border: 1px solid #9c5c35; background-color: #3a281b; color: #f3a56d; }
+.vote-tier.tier-red { border: 1px solid #934b51; background-color: #3b2226; color: #f19aa0; }
+.vote-meta-text { max-width: 150px; vertical-align: center; color: #99a4a8; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.vote-stat { width: 64px; margin-left: 16px; vertical-align: center; flow-children: down; }
+.vote-count { width: 100%; text-align: right; color: #f4f7f6; font-size: 30px; font-weight: bold; }
+.vote-percent { width: 100%; margin-top: 1px; text-align: right; color: #a7b0b4; font-size: 15px; }
+.map-vote .menu-footer { width: 100%; height: 68px; padding: 0px 24px 0px 26px; flow-children: right; border-top: 1px solid #ffffff12; }
+.map-vote .footer-text { width: fill-parent-flow(1); vertical-align: center; margin-right: 12px; color: #b5bdbe; font-size: 14px; letter-spacing: 0.2px; white-space: nowrap; text-overflow: ellipsis; }
+.map-vote .page-btn {
+    width: 34px; height: 34px; padding: 0px; vertical-align: center;
+    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+}
+.map-vote .page-btn Label { horizontal-align: center; vertical-align: center; color: #d2d8d8; font-size: 21px; font-weight: normal; }
+.map-vote .page-btn:hover { background-color: #ffffff24; }
+.map-vote .page-btn.disabled { opacity: 0.22; }
+.map-vote .page-btn.disabled:hover { background-color: #ffffff12; }
+.map-vote .page-text { width: 52px; vertical-align: center; text-align: center; color: #aab3b6; font-size: 13px; }
+.map-vote.single-page .page-btn, .map-vote.single-page .page-text { visibility: collapse; }
+@keyframes 'vote-hold' {
+    0% { background-color: #ffffff1c; }
+    100% { background-color: #4fae7d66; }
+}

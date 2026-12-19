@@ -61,6 +61,10 @@ button:disabled { cursor: default; }
 .footer-text { overflow: hidden; }
 #toast { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; color: #b4cec5; display: none; }
 #reopen { position: absolute; inset: 0; margin: auto; width: 200px; height: 48px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; text-align: center; display: none; }
+.vote-heading, .vote-stat { justify-content: center; }
+.vote-timer, .vote-meta { align-items: center; }
+.vote-count, .vote-percent { line-height: 1.1; }
+.vote-meta { margin-top: 7px; }
 '''
 script = r'''
 const $ = id => document.getElementById(id);
@@ -68,15 +72,16 @@ const text = (id, value) => { $(id).textContent = value; };
 const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
 const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
 const thumbnailClasses = {};
-Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>render());
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) votePage(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
+const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';
 const stack = [];
 let activeCategory = 0;
 const item = (name, comment, action, danger=false, disabled=false) => ({name, comment, action, danger, disabled});
 function push(title, comment, items, layout='list') { stack.push({title,comment,items,layout,page:0}); render(); }
 function toast(message) { text('toast', '预览：'+message); $('toast').style.display='block'; clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500); }
 function selectCategory(index) { activeCategory=index; stack.length=0; if(index===0) players(); else if(index===1) mapManagement(); else if(index===2) banFilters(); else serverMenu(); }
-function home() { if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
+function home() { if(voteMode) { votePage(); return; } if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
 function reservation() {
  const ckzNub=[2,3,null,5,1,6,4,7,8], ckzPro=[3,null,4,6,2,7,5,8,9], vnlNub=[4,null,2,6,3,7,5,8,9], vnlPro=[5,6,null,7,4,8,6,9,10]; // Illustrative preview data, not real map ratings.
  const items=maps.map(([name,id],i)=>({...item(name,'作者信息不可用 · '+name,()=>{
@@ -84,6 +89,70 @@ function reservation() {
  }), map:true, ckzNub:ckzNub[i], ckzPro:ckzPro[i], vnlNub:vnlNub[i], vnlPro:vnlPro[i], workshopId:id}));
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
 }
+
+// Demonstration only: the browser preview simulates the RTV ballot card, countdown and E hold.
+const voteSample = [
+ {name:'kz_angina', author:'Author unavailable', ckzNub:1, vnlNub:2, votes:2},
+ {name:'kz_angina_x', author:'', ckzNub:2, vnlNub:4, votes:1},
+ {name:'kz_antimony', author:'', ckzNub:4, vnlNub:5, votes:0},
+ {name:'kz_asteroid_beach', author:'', ckzNub:5, vnlNub:3, votes:3},
+ {name:'kz_avalon', author:'', ckzNub:3, vnlNub:6, votes:2}
+];
+let voteIndex=0, voteClock=58, voteInterval=null, voteHoldTimer=null, voteHolding=false;
+function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
+function drawVoteCard() {
+ const total=voteSample.reduce((sum,v)=>sum+v.votes,0);
+ for(let i=0;i<voteSample.length;i++) {
+  const row=$('sw_item'+i);
+  row.classList.toggle('selected',i===voteIndex);
+  text('sw_item'+i+'_votes',String(voteSample[i].votes));
+  text('sw_item'+i+'_percent',(total?Math.round(voteSample[i].votes*100/total):0)+'%');
+ }
+ text('sw_vote_timer',Math.floor(Math.max(0,voteClock)/60)+':'+String(Math.max(0,voteClock)%60).padStart(2,'0'));
+}
+function votePage() {
+ clearInterval(voteInterval); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; voteClock=58; voteIndex=0;
+ $('sw_root').className='map-vote single-page'; $('sw_root').classList.remove('hidden'); $('reopen').style.display='none';
+ $('sw_sidebar').classList.add('hidden'); $('sw_comment').classList.add('hidden'); $('sw_home').classList.add('hidden'); $('sw_back').classList.add('hidden');
+ for(let i=0;i<5;i++) $('sw_category'+i).classList.add('hidden');
+ $('sw_vote_heading').classList.remove('hidden'); $('sw_vote_timer_box').classList.remove('hidden');
+ text('sw_vote_eyebrow','MAP VOTE'); text('sw_vote_title','Pick the next map'); text('sw_close_text','×');
+ text('sw_footer','W/S Select   ·   Hold E to vote   ·   Click to vote'); text('sw_page','1 / 1');
+ for(let i=0;i<voteSample.length;i++) {
+  const v=voteSample[i], row=$('sw_item'+i);
+  row.className='item'+(i===voteIndex?' selected':''); row.disabled=false;
+  $('sw_item'+i+'_thumbnail').classList.remove('hidden'); $('sw_item'+i+'_tiers').classList.add('hidden');
+  $('sw_item'+i+'_vote_meta').classList.remove('hidden'); $('sw_item'+i+'_vote_stat').classList.remove('hidden');
+  $('sw_item'+i+'_comment').classList.add('hidden'); $('sw_item'+i+'_action').classList.add('hidden');
+  $('sw_item'+i+'_artwork').className='map-artwork '+(thumbnailClasses[maps[i][1]]||'');
+  text('sw_item'+i+'_no_image','No preview'); text('sw_item'+i+'_text',v.name); text('sw_item'+i+'_comment','');
+  for(const [suffix,tier,label] of [['ckz_badge',v.ckzNub,'CKZ NUB '],['vnl_badge',v.vnlNub,'VNL NUB ']]) {
+   const badge=$('sw_item'+i+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  text('sw_item'+i+'_vote_info',v.author||''); $('sw_item'+i+'_vote_info').classList.toggle('hidden',!v.author);
+  row.onclick=()=>castPreviewVote(i);
+ }
+ drawVoteCard();
+ voteInterval=setInterval(()=>{ if(voteClock>0) voteClock--; drawVoteCard(); },1000);
+}
+function castPreviewVote(index) {
+ if($('sw_root').classList.contains('hidden')) return;
+ clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; clearInterval(voteInterval); voteInterval=null;
+ for(let i=0;i<voteSample.length;i++) $('sw_item'+i).classList.remove('holding');
+ voteSample[index].votes++;
+ toast('已投票：'+voteSample[index].name+'（预览，真实 HUD 投完会关闭）');
+ $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
+}
+window.addEventListener('keydown',event=>{
+ if(!voteMode || $('sw_root').classList.contains('hidden')) return;
+ const key=event.key.toLowerCase();
+ if(key==='w'||key==='s') { event.preventDefault(); if(voteHolding) return; voteIndex=(voteIndex+(key==='s'?1:-1)+voteSample.length)%voteSample.length; drawVoteCard(); }
+ if(key==='e' && !voteHolding) { event.preventDefault(); voteHolding=true; const index=voteIndex; $('sw_item'+index).classList.add('holding'); voteHoldTimer=setTimeout(()=>{ voteHoldTimer=null; voteHolding=false; castPreviewVote(index); },800); }
+});
+window.addEventListener('keyup',event=>{
+ if(!voteMode) return;
+ if(event.key.toLowerCase()==='e' && voteHolding) { event.preventDefault(); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; $('sw_item'+voteIndex).classList.remove('holding'); }
+});
 function players() { push('玩家操作','选择在线玩家进行管理或观战。受保护的玩家仅可观战。',people.map((name,i)=>item(name+' ['+(i%2?'CT':'SPEC')+']',i===0?'目标受免疫等级保护。':'#'+i+'  ·  7656119800000000'+i,()=>actions(name),false,i===0))); }
 function actions(name) { push('操作: '+name,'当前目标 · '+name,[
  item('观战该玩家','加入观战队伍，并切换至该玩家的第一人称视角',()=>{toast('正在观战 '+name);$('sw_root').classList.add('hidden');$('reopen').style.display='block';}),
@@ -178,10 +247,14 @@ function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stag
 window.addEventListener('resize',resize);home();resize();
 '''
 script += "\nif(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }\n"
+script += "\nif(voteMode) { document.querySelector('.preview-note').textContent='RTV 选票预览 · 示例票数、倒计时与长按 E 仅用于预览 · 游戏内由 !rtv 触发'; text('reopen','重新打开 !rtv'); }\n"
 output = '<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWS2 HUD · 交互预览</title><style>'+css+'\n'+adapter+'</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div>'+body+'<div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>'+script+'</script></html>'
 (ROOT/'preview').mkdir(exist_ok=True)
 (ROOT/'preview/index.html').write_text(output)
 (ROOT/'preview/reservation.html').write_text(output.replace(
     "const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';",
     'const reservationMode = true;'))
-print('Generated preview/index.html and preview/reservation.html from Panorama XML and CSS')
+(ROOT/'preview/rtv-vote.html').write_text(output.replace(
+    "const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';",
+    'const voteMode = true;'))
+print('Generated preview/index.html, preview/reservation.html and preview/rtv-vote.html from Panorama XML and CSS')

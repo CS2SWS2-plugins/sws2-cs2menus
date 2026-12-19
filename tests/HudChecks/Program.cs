@@ -14,6 +14,9 @@ void Check(bool condition, string message)
 var legacy = new LegacyBackend();
 Check(typeof(IMenuService).Assembly.GetName().Version == new Version(1, 0, 0, 0), "Shared ABI version stays stable across plugin preview/release versions");
 Check(typeof(IMenuService).GetProperty("IsCustomHudAvailable") is null, "HUD capability must not extend the shared base menu interface");
+Check(Enum.TryParse<MenuLayout>("MapVote", out var voteLayout) && voteLayout == (MenuLayout)5, "MapVote layout is appended without changing existing layout values");
+var voteAppearance = new MapMenuOptionAppearance(2, 3, 4, 5, "workshop:1") { VoteCount = 3, VotePercent = 67 };
+Check(voteAppearance.VoteCount == 3 && voteAppearance.VotePercent == 67 && voteAppearance.CkzNubTier == 2 && voteAppearance.VnlNubTier == 4, "Vote tallies extend map option metadata without changing existing ratings");
 using var proxy = new MenuServiceProxy(legacy);
 Check(proxy.IsAvailable && !proxy.IsCustomHudAvailable && !proxy.UsesHud, "Classic fallback cannot satisfy a HUD-only consumer");
 var services = new ServiceCollection();

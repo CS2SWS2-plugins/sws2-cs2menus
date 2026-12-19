@@ -8,7 +8,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SwiftlyS2.CS2" Version="1.5.3" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="SwiftlyS2.CS2" Version="*" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="MySqlConnector" Version="2.6.2" ExcludeAssets="runtime" PrivateAssets="all" />
     <Compile Include="../../contracts/*.cs" Exclude="../../contracts/IMenuService.cs;../../contracts/MenuServiceConstants.cs" />
   </ItemGroup>

@@ -39,10 +39,11 @@ python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc 
 ### 验证组合功能
 
 - `!admin` 应显示玩家、地图、封禁、服务器管理中当前管理员有权限的分类；子页返回和切换分类不执行未确认的动作。
-- `!yd` 和无预定 RTV 选图应使用相同截图、四类评分与分页，但前者是预定，后者提交当前投票选票。
-- CKZ NUB/PRO、VNL NUB/PRO 分别独立，NUB 为存点、PRO 为裸跳；未知评分和缺图显示占位。
+- `!yd` 使用 MapPicker：四张地图一页，截图、四类评分和分页，选择后记录预定。
+- 无预定 RTV 选票使用同一布局文件内的专属 `MapVote` 卡片：五张地图一页，深色圆角卡片、缩略图、CKZ NUB / VNL NUB 等级徽章、实时票数与百分比、每秒刷新的顶部倒计时。鼠标左键直接投票；W/S 移动高亮，按住 E 0.8 秒确认，提前松开取消；投完自己的面板关闭，其余未投票玩家继续看到实时票数变化。
+- 四类评分 CKZ NUB/PRO、VNL NUB/PRO 分别独立，NUB 为存点、PRO 为裸跳；未知评分和缺图显示占位。
 - 每位玩家有独立面板，关闭后释放鼠标捕获；活跃 RTV 中未提交玩家可以用 `!rtv` 重开。
-- 浏览器预览只使用样例数据，不能替代实际客户端对中文字体、鼠标、分辨率和布局编译的验证。
+- 浏览器预览只使用样例数据，不能替代实际客户端对中文字体、鼠标、键盘、分辨率和布局编译的验证；`preview/rtv-vote.html` 可预览选票卡片与键盘交互。
 
 完整插件配置与搭配见 [menus 使用指南](../README.md)。下面保留英文资源结构、发布和排错参考。
 
@@ -61,7 +62,7 @@ workshop/
 The layout provides a centered 980 × 660 window (1160 × 660 for maps with a sidebar) on CS2's 1080-high
 HUD canvas. A 214-pixel category column stays on the left while the right pane
 shows the active list, player action menu or confirmation. Navigation and paging
-stay at the bottom of the right pane. Player and ban pages are text-only. Administrator Map management, `!yd` and unreserved RTV ballots use the map picker layout with shared screenshots and independent CKZ NUB/PRO and VNL NUB/PRO ratings. No decorative icons are used.
+stay at the bottom of the right pane. Player and ban pages are text-only. Administrator Map management and `!yd` use the MapPicker layout with shared screenshots and independent CKZ NUB/PRO and VNL NUB/PRO ratings. Unreserved RTV ballots use the dedicated MapVote card in the same layout file: five rows per page, packaged thumbnails, CKZ NUB and VNL NUB tier pills, live totals and percentages, a countdown in the header, mouse click and W/S + hold-E voting. No decorative icons or client script are required.
 
 The `!o` menu in cs2kz-metamod was used as an interaction reference; this addon
 has its own XML, CSS and server contract. Keep `sw_category0`–`sw_category4` and

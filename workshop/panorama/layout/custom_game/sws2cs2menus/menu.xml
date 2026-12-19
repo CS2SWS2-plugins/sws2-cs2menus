@@ -7,8 +7,16 @@
     <Panel id="sw_root" hittest="false">
       <Panel class="menu-box">
         <Panel class="window-header">
+          <Panel id="sw_vote_heading" class="vote-heading hidden" hittest="false">
+            <Label id="sw_vote_eyebrow" class="vote-eyebrow" text="{s:sw_vote_eyebrow}" hittest="false" />
+            <Label id="sw_vote_title" class="vote-title" text="{s:sw_vote_title}" hittest="false" />
+          </Panel>
           <Label id="sw_brand" class="window-title" text="{s:sw_brand}" hittest="false" />
           <Label id="sw_operator" class="operator" text="{s:sw_operator}" hittest="false" />
+          <Panel id="sw_vote_timer_box" class="vote-timer hidden" hittest="false">
+            <Label class="vote-clock" text="○" hittest="false" />
+            <Label id="sw_vote_timer" class="vote-timer-text" text="" hittest="false" />
+          </Panel>
           <Button id="sw_close" class="close-btn"><Label id="sw_close_text" text="{s:sw_close_text}" hittest="false" /></Button>
         </Panel>
         <Panel class="panes">
@@ -53,6 +61,11 @@
                 <Panel class="item-body" hittest="false">
                   <Label id="sw_item0_text" class="item-text" text="{s:sw_item0_text}" hittest="false" />
                   <Label id="sw_item0_comment" class="item-comment" text="{s:sw_item0_comment}" hittest="false" />
+                  <Panel id="sw_item0_vote_meta" class="vote-meta hidden" hittest="false">
+                    <Label id="sw_item0_ckz_badge" class="vote-tier" text="{s:sw_item0_ckz_badge}" hittest="false" />
+                    <Label id="sw_item0_vnl_badge" class="vote-tier" text="{s:sw_item0_vnl_badge}" hittest="false" />
+                    <Label id="sw_item0_vote_info" class="vote-meta-text" text="{s:sw_item0_vote_info}" hittest="false" />
+                  </Panel>
                 </Panel>
                 <Panel id="sw_item0_tiers" class="map-tiers hidden" hittest="false">
                   <Panel class="map-tier-pair" hittest="false">
@@ -65,6 +78,10 @@
                   </Panel>
                 </Panel>
                 <Label id="sw_item0_action" class="item-action" text="{s:sw_item0_action}" hittest="false" />
+                <Panel id="sw_item0_vote_stat" class="vote-stat hidden" hittest="false">
+                  <Label id="sw_item0_votes" class="vote-count" text="{s:sw_item0_votes}" hittest="false" />
+                  <Label id="sw_item0_percent" class="vote-percent" text="{s:sw_item0_percent}" hittest="false" />
+                </Panel>
               </Button>
               <Button id="sw_item1" class="item">
                 <Panel id="sw_item1_thumbnail" class="map-thumbnail hidden" hittest="false">
@@ -74,6 +91,11 @@
                 <Panel class="item-body" hittest="false">
                   <Label id="sw_item1_text" class="item-text" text="{s:sw_item1_text}" hittest="false" />
                   <Label id="sw_item1_comment" class="item-comment" text="{s:sw_item1_comment}" hittest="false" />
+                  <Panel id="sw_item1_vote_meta" class="vote-meta hidden" hittest="false">
+                    <Label id="sw_item1_ckz_badge" class="vote-tier" text="{s:sw_item1_ckz_badge}" hittest="false" />
+                    <Label id="sw_item1_vnl_badge" class="vote-tier" text="{s:sw_item1_vnl_badge}" hittest="false" />
+                    <Label id="sw_item1_vote_info" class="vote-meta-text" text="{s:sw_item1_vote_info}" hittest="false" />
+                  </Panel>
                 </Panel>
                 <Panel id="sw_item1_tiers" class="map-tiers hidden" hittest="false">
                   <Panel class="map-tier-pair" hittest="false">
@@ -86,6 +108,10 @@
                   </Panel>
                 </Panel>
                 <Label id="sw_item1_action" class="item-action" text="{s:sw_item1_action}" hittest="false" />
+                <Panel id="sw_item1_vote_stat" class="vote-stat hidden" hittest="false">
+                  <Label id="sw_item1_votes" class="vote-count" text="{s:sw_item1_votes}" hittest="false" />
+                  <Label id="sw_item1_percent" class="vote-percent" text="{s:sw_item1_percent}" hittest="false" />
+                </Panel>
               </Button>
               <Button id="sw_item2" class="item">
                 <Panel id="sw_item2_thumbnail" class="map-thumbnail hidden" hittest="false">
@@ -95,6 +121,11 @@
                 <Panel class="item-body" hittest="false">
                   <Label id="sw_item2_text" class="item-text" text="{s:sw_item2_text}" hittest="false" />
                   <Label id="sw_item2_comment" class="item-comment" text="{s:sw_item2_comment}" hittest="false" />
+                  <Panel id="sw_item2_vote_meta" class="vote-meta hidden" hittest="false">
+                    <Label id="sw_item2_ckz_badge" class="vote-tier" text="{s:sw_item2_ckz_badge}" hittest="false" />
+                    <Label id="sw_item2_vnl_badge" class="vote-tier" text="{s:sw_item2_vnl_badge}" hittest="false" />
+                    <Label id="sw_item2_vote_info" class="vote-meta-text" text="{s:sw_item2_vote_info}" hittest="false" />
+                  </Panel>
                 </Panel>
                 <Panel id="sw_item2_tiers" class="map-tiers hidden" hittest="false">
                   <Panel class="map-tier-pair" hittest="false">
@@ -107,6 +138,10 @@
                   </Panel>
                 </Panel>
                 <Label id="sw_item2_action" class="item-action" text="{s:sw_item2_action}" hittest="false" />
+                <Panel id="sw_item2_vote_stat" class="vote-stat hidden" hittest="false">
+                  <Label id="sw_item2_votes" class="vote-count" text="{s:sw_item2_votes}" hittest="false" />
+                  <Label id="sw_item2_percent" class="vote-percent" text="{s:sw_item2_percent}" hittest="false" />
+                </Panel>
               </Button>
               <Button id="sw_item3" class="item">
                 <Panel id="sw_item3_thumbnail" class="map-thumbnail hidden" hittest="false">
@@ -116,6 +151,11 @@
                 <Panel class="item-body" hittest="false">
                   <Label id="sw_item3_text" class="item-text" text="{s:sw_item3_text}" hittest="false" />
                   <Label id="sw_item3_comment" class="item-comment" text="{s:sw_item3_comment}" hittest="false" />
+                  <Panel id="sw_item3_vote_meta" class="vote-meta hidden" hittest="false">
+                    <Label id="sw_item3_ckz_badge" class="vote-tier" text="{s:sw_item3_ckz_badge}" hittest="false" />
+                    <Label id="sw_item3_vnl_badge" class="vote-tier" text="{s:sw_item3_vnl_badge}" hittest="false" />
+                    <Label id="sw_item3_vote_info" class="vote-meta-text" text="{s:sw_item3_vote_info}" hittest="false" />
+                  </Panel>
                 </Panel>
                 <Panel id="sw_item3_tiers" class="map-tiers hidden" hittest="false">
                   <Panel class="map-tier-pair" hittest="false">
@@ -128,6 +168,10 @@
                   </Panel>
                 </Panel>
                 <Label id="sw_item3_action" class="item-action" text="{s:sw_item3_action}" hittest="false" />
+                <Panel id="sw_item3_vote_stat" class="vote-stat hidden" hittest="false">
+                  <Label id="sw_item3_votes" class="vote-count" text="{s:sw_item3_votes}" hittest="false" />
+                  <Label id="sw_item3_percent" class="vote-percent" text="{s:sw_item3_percent}" hittest="false" />
+                </Panel>
               </Button>
               <Button id="sw_item4" class="item">
                 <Panel id="sw_item4_thumbnail" class="map-thumbnail hidden" hittest="false">
@@ -137,6 +181,11 @@
                 <Panel class="item-body" hittest="false">
                   <Label id="sw_item4_text" class="item-text" text="{s:sw_item4_text}" hittest="false" />
                   <Label id="sw_item4_comment" class="item-comment" text="{s:sw_item4_comment}" hittest="false" />
+                  <Panel id="sw_item4_vote_meta" class="vote-meta hidden" hittest="false">
+                    <Label id="sw_item4_ckz_badge" class="vote-tier" text="{s:sw_item4_ckz_badge}" hittest="false" />
+                    <Label id="sw_item4_vnl_badge" class="vote-tier" text="{s:sw_item4_vnl_badge}" hittest="false" />
+                    <Label id="sw_item4_vote_info" class="vote-meta-text" text="{s:sw_item4_vote_info}" hittest="false" />
+                  </Panel>
                 </Panel>
                 <Panel id="sw_item4_tiers" class="map-tiers hidden" hittest="false">
                   <Panel class="map-tier-pair" hittest="false">
@@ -149,6 +198,10 @@
                   </Panel>
                 </Panel>
                 <Label id="sw_item4_action" class="item-action" text="{s:sw_item4_action}" hittest="false" />
+                <Panel id="sw_item4_vote_stat" class="vote-stat hidden" hittest="false">
+                  <Label id="sw_item4_votes" class="vote-count" text="{s:sw_item4_votes}" hittest="false" />
+                  <Label id="sw_item4_percent" class="vote-percent" text="{s:sw_item4_percent}" hittest="false" />
+                </Panel>
               </Button>
               </Panel>
             </Panel>

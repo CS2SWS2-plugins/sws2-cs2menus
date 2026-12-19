@@ -98,15 +98,15 @@ HUD ID 与 mapmanager 中的地图工坊 ID 不同；本插件不会从地图标
 | --- | --- | --- |
 | `!admin` | 左侧玩家/地图/封禁/服务器管理分类，右侧列表与确认 | admin 校验权限并执行动作，地图操作交给 mapmanager |
 | `!yd` | 四张地图一页，截图、四类评分；选择后关闭 | rockthevote 记录预定 |
-| 无预定 `!rtv` 达到门槛 | 复用地图选择布局，每人提交一票 | rockthevote 统计多数/平票随机，mapmanager 换图 |
+| 无预定 `!rtv` 达到门槛 | 专属 `MapVote` 深色圆角选票卡片：每页五张地图、倒计时、实时票数/百分比；显示 CKZ NUB 与 VNL NUB 彩色等级徽章。可用鼠标点击，或 W/S 移动高亮后按住 E 0.8 秒确认；投完关闭本人面板 | rockthevote 统计多数/平票随机并推送实时数据，mapmanager 换图 |
 
-每位玩家使用独立面板和导航状态，只有打开期间捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。
+每位玩家使用独立面板和导航状态，只有打开期间捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。`MapVote` 只供无预定的 RTV 选票使用，`!yd` 预定与 `!admin` 管理菜单保持原布局；它需要菜单插件与重新编译的 HUD addon 同时更新。
 
 取消/暂停 RTV、统计票数、管理员资格均由业务插件负责；menus 本身不维护地图顺序、预定或封禁。
 
 ## 地图截图与四类评分
 
-地图 HUD 使用稳定地图 ID 对应的本地截图，展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。admin、`!yd` 和 RTV 共用这些资源。
+地图 HUD 使用稳定地图 ID 对应的本地截图。admin 与 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。
 
 评分来自 mapmanager，改配置后重开菜单即可。截图是 addon 内 CSS 背景，运行时 Steam 预览 URL 不会自动替换它。更换地图目录后，可在本仓库运行：
 
@@ -118,7 +118,7 @@ python3 tools/build_hud_preview.py
 
 离线图片映射、缓存处理和编译步骤见 [截图说明](workshop/README.md#map-reservation-pictures)。随后重新编译 XML、两个 CSS 文件及图片，更新同一个 HUD addon，客户端重连。仅改评分/显示名称无需重做截图，稳定 ID 改变时需更新图片映射。
 
-浏览器可打开 [管理面板预览](preview/index.html) 和 [预定面板预览](preview/reservation.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译。
+浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览可演示倒计时、W/S 高亮与按住 E 确认。
 
 ## 常见问题与升级
 

@@ -1,0 +1,505 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWS2 HUD · 交互预览</title><style>/* Original text-only layout. Reference: cs2kz !o's persistent categories and right pane.
+   Panorama uses a 1080-high HUD canvas, scaled by CS2. Only map pickers use optional packaged map screenshots. */
+.root, #sw_root { width: 100%; height: 100%; }
+.root { z-index: 100; }
+.hidden { display: none !important; }
+Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #e4e8eb; }
+.menu-box {
+    width: 980px; height: 660px;
+      display: flex; flex-direction: column;
+    background-color: #111518fc; border: 1px solid #ffffff1c; border-radius: 6px;
+    box-shadow: 0 14px 64px #000000b0;
+    animation-name: panel-in; animation-duration: 0.16s; animation-timing-function: ease-out;
+}
+.window-header {
+    width: 100%; height: 64px; padding: 0px 24px; display: flex; flex-direction: row;
+    border-bottom: 1px solid #ffffff14;
+}
+.window-title { flex: 1; min-width: 0; width: auto;  font-size: 19px; font-weight: bold; letter-spacing: 1px; }
+.operator { max-width: 220px;  margin-right: 20px; color: #89949d; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.close-btn { width: 60px; height: 30px;  border: 1px solid #ffffff1c; border-radius: 3px; }
+.close-btn Label {   color: #a6afb6; font-size: 13px; white-space: nowrap; }
+.close-btn:hover { background-color: #ffffff0c; }
+.close-btn:hover Label { color: #ffffff; }
+.panes { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: row; }
+.sidebar-nav {
+    width: 214px; height: 100%; padding: 26px 14px 22px 14px;
+    display: flex; flex-direction: column; border-right: 1px solid #ffffff14; background-color: #080b0e38;
+}
+.nav-heading { margin: 0px 12px 16px 12px; font-size: 11px; color: #707d87; letter-spacing: 1px; }
+.categories { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+.category {
+    width: 100%; height: 44px; margin-bottom: 6px; padding: 0px 12px;
+    border-left: 2px solid #ffffff00; border-radius: 3px;
+    background-color: #ffffff00; transition-property: background-color; transition-duration: 0.08s;
+}
+.category Label { width: 100%;  font-size: 16px; color: #a0abb3; white-space: nowrap; text-overflow: ellipsis; }
+.category:hover { background-color: #ffffff08; }
+.category.selected { border-left: 2px solid #98c8bc; background-color: #ffffff0e; }
+.category.selected Label { color: #e7f1ee; font-weight: bold; }
+.category.disabled { opacity: 0.35; }
+.category.disabled:hover { background-color: #ffffff00; }
+.sidebar-hint { width: 100%; padding: 0px 12px; color: #626f79; font-size: 11px; line-height: 19px; }
+.workspace { flex: 1; min-width: 0; width: auto; height: 100%; display: flex; flex-direction: column; }
+.content { width: 100%; flex: 1; min-height: 0; height: auto; padding: 24px 28px 12px 28px; display: flex; flex-direction: column; }
+.breadcrumb { width: 100%; height: 24px; color: #75838f; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.heading { width: 100%; height: 43px; display: flex; flex-direction: row; }
+.menu-title { flex: 1; min-width: 0; width: auto;  font-size: 25px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.count-badge {  margin-left: 14px; color: #82918e; font-size: 12px; }
+.menu-comment { width: 100%; height: 52px; padding-top: 6px; }
+#sw_comment_text { width: 100%; max-height: 44px; font-size: 13px; line-height: 21px; color: #89969f; text-overflow: ellipsis; }
+.section-label { width: 100%; height: 28px; padding-top: 4px; color: #6f7b85; font-size: 11px; letter-spacing: 1px; border-bottom: 1px solid #ffffff10; }
+.menu-items { width: 100%; flex: 1; min-height: 0; height: auto; padding-top: 8px; display: flex; flex-direction: column; }
+.item {
+    width: 100%; height: 61px; margin-bottom: 3px; padding: 0px 12px;
+    display: flex; flex-direction: row; border-radius: 3px; background-color: #ffffff00;
+    transition-property: background-color; transition-duration: 0.08s;
+}
+.item:hover { background-color: #ffffff0b; }
+.item:active { background-color: #ffffff13; }
+.item-body { flex: 1; min-width: 0; width: auto;  display: flex; flex-direction: column; }
+.item-text { width: 100%; font-size: 16px; color: #dde3e7; white-space: nowrap; text-overflow: ellipsis; }
+.item-comment { width: 100%; margin-top: 5px; font-size: 12px; color: #798a97; white-space: nowrap; text-overflow: ellipsis; }
+.item-action {  margin-left: 18px; color: #8ba59d; font-size: 12px; }
+.item.disabled { opacity: 0.35; }
+.item.disabled:hover { background-color: #ffffff00; }
+.item.destructive .item-text, .item.destructive .item-action { color: #e29b9e; }
+.item.destructive:hover { background-color: #e29b9e0b; }
+.confirmation #sw_comment_text { color: #c7b9a5; }
+.confirmation .item { height: 72px; border: 1px solid #ffffff13; margin-top: 8px; }
+.menu-footer { width: 100%; height: 60px; padding: 0px 28px; display: flex; flex-direction: row; border-top: 1px solid #ffffff10; }
+.nav-btn, .page-btn { height: 30px;  padding: 0px 12px; border: 1px solid #ffffff1a; border-radius: 3px; }
+.nav-btn { min-width: 64px; margin-right: 8px; }
+.page-btn { width: 72px; }
+.nav-btn Label, .page-btn Label {   font-size: 12px; color: #a5b0b8; white-space: nowrap; }
+.nav-btn:hover, .page-btn:hover { background-color: #ffffff0b; }
+.page-btn.disabled { opacity: 0.25; }
+.page-btn.disabled:hover { background-color: #ffffff00; }
+.page-text { width: 56px;  text-align: center; font-size: 12px; color: #8e9ba5; }
+.footer-text { flex: 1; min-width: 0; width: auto;  margin-right: 12px; font-size: 11px; color: #657580; white-space: nowrap; text-overflow: ellipsis; }
+.sidebar-empty .menu-items { display: none !important; }
+#sw_root.menu-refresh-a .menu-items { animation-name: items-in-a; animation-duration: 0.12s; animation-timing-function: ease-out; }
+#sw_root.menu-refresh-b .menu-items { animation-name: items-in-b; animation-duration: 0.12s; animation-timing-function: ease-out; }
+@keyframes panel-in {
+    0% { opacity: 0; transform: translate3d(0px, 6px, 0px); }
+    100% { opacity: 1; transform: translate3d(0px, 0px, 0px); }
+}
+@keyframes items-in-a {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+@keyframes items-in-b {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+/* Map reservations share the window but do not show the admin navigation. */
+.item.map-row { height: 78px; padding: 0px 10px; }
+.map-thumbnail { width: 112px; height: 63px; margin-right: 18px;  background-color: #1b2227; border-radius: 3px; overflow: clip; }
+.no-image { width: 100%;  text-align: center; color: #657580; font-size: 11px; }
+.map-artwork { width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.map-tiers { width: 300px;  margin-left: 20px; display: flex; flex-direction: column; }
+.map-tier-pair { width: 100%; display: flex; flex-direction: row; }
+.map-tier { flex: 1; min-width: 0; width: auto; margin: 2px 4px; padding: 3px 8px; border: 1px solid #98c8bc30; border-radius: 3px; color: #a8c4ba; font-size: 12px; text-align: center; white-space: nowrap; }
+
+.sidebar.map-picker .menu-box { width: 1160px; }
+
+/* RTV ballot card. It reuses the shared item slots while !yd and the admin menus keep the layout above. */
+.map-vote .menu-box {
+    width: 624px; height: 728px;
+    background-color: #191c1ef5; border: 1px solid #ffffff14; border-radius: 18px;
+    box-shadow: fill #000000a8 0px 18px 56px 0px; overflow: clip;
+}
+.map-vote .window-header {
+    width: 100%; height: 110px; padding: 22px 24px 0px 30px;
+    display: flex; flex-direction: row; border-bottom: 1px solid #ffffff12;
+}
+.map-vote .window-title, .map-vote .operator { display: none !important; }
+.vote-heading { flex: 1; min-width: 0; width: auto;  display: flex; flex-direction: column; }
+.vote-eyebrow { width: 100%; color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+.vote-title { width: 100%; margin-top: 8px; color: #f3f6f5; font-size: 28px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.vote-timer {
+    height: 42px; padding: 0px 17px 0px 14px; 
+    display: flex; flex-direction: row; border-radius: 21px; background-color: #ffffff1a;
+}
+.vote-clock {  margin-right: 7px; color: #cdd4d6; font-size: 20px; }
+.vote-timer-text {  color: #f2f5f4; font-size: 18px; font-weight: bold; }
+.map-vote .close-btn {
+    width: 34px; height: 34px; margin-left: 10px; padding: 0px; 
+    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+}
+.map-vote .close-btn Label {   padding: 0px; margin: 0px; color: #b8c0c2; font-size: 22px; font-weight: normal; }
+.map-vote .close-btn:hover { background-color: #ffffff24; }
+.map-vote .panes { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+.map-vote .workspace { width: 100%; flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+.map-vote .content { width: 100%; flex: 1; min-height: 0; height: auto; padding: 14px 24px 8px 24px; display: flex; flex-direction: column; }
+.map-vote .breadcrumb, .map-vote .heading, .map-vote .menu-comment, .map-vote .section-label { display: none !important; }
+.map-vote .menu-items { width: 100%; flex: 1; min-height: 0; height: auto; padding-top: 0px; display: flex; flex-direction: column; }
+.map-vote .item {
+    width: 100%; height: 96px; margin-bottom: 9px; padding: 0px 18px 0px 16px;
+    display: flex; flex-direction: row; border-radius: 12px; border: 2px solid #ffffff00;
+    background-color: #ffffff12; transition-property: background-color; transition-duration: 0.08s;
+}
+.map-vote .item:hover { background-color: #ffffff20; }
+.map-vote .item:active { background-color: #ffffff2a; }
+.map-vote .item.selected { border: 2px solid #ffffff26; background-color: #ffffff1c; }
+.map-vote .item.selected:hover { background-color: #ffffff24; }
+.map-vote .item.holding {
+    border: 2px solid #8fe4a6;
+    animation-name: vote-hold; animation-duration: 0.8s; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.map-vote .map-thumbnail {
+    width: 104px; height: 58px; margin-right: 18px; 
+    background-color: #252b2e; border-radius: 6px; overflow: clip;
+}
+.map-vote .no-image { color: #8b969a; font-size: 11px; }
+.map-vote .item-body { flex: 1; min-width: 0; width: auto;  display: flex; flex-direction: column; }
+.map-vote .item-text { width: 100%; color: #f1f5f4; font-size: 20px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.map-vote .item-comment, .map-vote .map-tiers, .map-vote .item-action { display: none !important; }
+.vote-meta { width: 100%; margin-top: 7px; display: flex; flex-direction: row; }
+.vote-tier {
+    margin-right: 8px; padding: 4px 10px;  white-space: nowrap;
+    border: 1px solid #414b50; border-radius: 5px; background-color: #252b2e;
+    color: #9ba6aa; font-size: 13px; font-weight: bold; letter-spacing: 0.4px;
+}
+.vote-tier.tier-green { border: 1px solid #3b7652; background-color: #1c3829; color: #8fe4a6; }
+.vote-tier.tier-lime { border: 1px solid #6f8a3e; background-color: #2b3620; color: #c9df8b; }
+.vote-tier.tier-amber { border: 1px solid #927135; background-color: #382f1c; color: #edc96b; }
+.vote-tier.tier-orange { border: 1px solid #9c5c35; background-color: #3a281b; color: #f3a56d; }
+.vote-tier.tier-red { border: 1px solid #934b51; background-color: #3b2226; color: #f19aa0; }
+.vote-meta-text { max-width: 150px;  color: #99a4a8; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.vote-stat { width: 64px; margin-left: 16px;  display: flex; flex-direction: column; }
+.vote-count { width: 100%; text-align: right; color: #f4f7f6; font-size: 30px; font-weight: bold; }
+.vote-percent { width: 100%; margin-top: 1px; text-align: right; color: #a7b0b4; font-size: 15px; }
+.map-vote .menu-footer { width: 100%; height: 68px; padding: 0px 24px 0px 26px; display: flex; flex-direction: row; border-top: 1px solid #ffffff12; }
+.map-vote .footer-text { flex: 1; min-width: 0; width: auto;  margin-right: 12px; color: #b5bdbe; font-size: 14px; letter-spacing: 0.2px; white-space: nowrap; text-overflow: ellipsis; }
+.map-vote .page-btn {
+    width: 34px; height: 34px; padding: 0px; 
+    border: 1px solid #ffffff00; border-radius: 17px; background-color: #ffffff12;
+}
+.map-vote .page-btn Label {   color: #d2d8d8; font-size: 21px; font-weight: normal; }
+.map-vote .page-btn:hover { background-color: #ffffff24; }
+.map-vote .page-btn.disabled { opacity: 0.22; }
+.map-vote .page-btn.disabled:hover { background-color: #ffffff12; }
+.map-vote .page-text { width: 52px;  text-align: center; color: #aab3b6; font-size: 13px; }
+.map-vote.single-page .page-btn, .map-vote.single-page .page-text { display: none !important; }
+@keyframes vote-hold {
+    0% { background-color: #ffffff1c; }
+    100% { background-color: #4fae7d66; }
+}
+
+/* Generated by tools/build_map_thumbnails.py. Local screenshots only. */
+.map-thumb-2f8f480259fca347 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2f8f480259fca347.jpg"); }
+.map-thumb-6b1ae49e5568cf66 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-6b1ae49e5568cf66.jpg"); }
+.map-thumb-da8abf7a8d4b1353 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-da8abf7a8d4b1353.jpg"); }
+.map-thumb-9224bb7e06672014 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-9224bb7e06672014.jpg"); }
+.map-thumb-3d90a481648b4ae9 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3d90a481648b4ae9.jpg"); }
+.map-thumb-017df662f72cf8cb { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-017df662f72cf8cb.jpg"); }
+.map-thumb-41155f61f1b70b19 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-41155f61f1b70b19.jpg"); }
+.map-thumb-a69876ab9d6ff1d5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a69876ab9d6ff1d5.jpg"); }
+.map-thumb-f2ef50ebd42b8c2c { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-f2ef50ebd42b8c2c.jpg"); }
+.map-thumb-7d4a7b992f9a886d { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7d4a7b992f9a886d.jpg"); }
+.map-thumb-d42480e5d5838945 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d42480e5d5838945.jpg"); }
+.map-thumb-5f5fba13266a5160 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5f5fba13266a5160.jpg"); }
+.map-thumb-adcb1a3047d977a8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-adcb1a3047d977a8.jpg"); }
+.map-thumb-d116072ace399b19 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d116072ace399b19.jpg"); }
+.map-thumb-3e3b2c1d2e6691f6 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3e3b2c1d2e6691f6.jpg"); }
+.map-thumb-cd58a227b1913072 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-cd58a227b1913072.jpg"); }
+.map-thumb-ba9cd0f06692917e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ba9cd0f06692917e.jpg"); }
+.map-thumb-e978efe7bb9f48c8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e978efe7bb9f48c8.jpg"); }
+.map-thumb-0e6a6cca65c4664b { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0e6a6cca65c4664b.jpg"); }
+.map-thumb-3309e0e31977d3d4 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3309e0e31977d3d4.jpg"); }
+.map-thumb-11fabed354148dce { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-11fabed354148dce.jpg"); }
+.map-thumb-d8a0f91f43650326 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d8a0f91f43650326.jpg"); }
+.map-thumb-af5b63537c13bb44 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-af5b63537c13bb44.jpg"); }
+.map-thumb-9dce9130398b7ef5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-9dce9130398b7ef5.jpg"); }
+.map-thumb-de4d04b18e8d9c6e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-de4d04b18e8d9c6e.jpg"); }
+.map-thumb-5409cdf031542bbc { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5409cdf031542bbc.jpg"); }
+.map-thumb-aa8c3ee702f1b12a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-aa8c3ee702f1b12a.jpg"); }
+.map-thumb-a0c8ec7977d2e6cb { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a0c8ec7977d2e6cb.jpg"); }
+.map-thumb-b11e6ae9e0682b31 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b11e6ae9e0682b31.jpg"); }
+.map-thumb-a985d5000ec7ee59 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a985d5000ec7ee59.jpg"); }
+.map-thumb-59ff66c95e317663 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-59ff66c95e317663.jpg"); }
+.map-thumb-2c8a25d1fdaaca6e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2c8a25d1fdaaca6e.jpg"); }
+.map-thumb-0eb0f147b84bb8d6 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0eb0f147b84bb8d6.jpg"); }
+.map-thumb-40f2af230aa0fd8f { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-40f2af230aa0fd8f.jpg"); }
+.map-thumb-da2399b8a48e2f52 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-da2399b8a48e2f52.jpg"); }
+.map-thumb-0bea420570431b8e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0bea420570431b8e.jpg"); }
+.map-thumb-95a4689aedd19a8d { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-95a4689aedd19a8d.jpg"); }
+.map-thumb-97e97500308ff15a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-97e97500308ff15a.jpg"); }
+.map-thumb-7ab99d62b6bb6662 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7ab99d62b6bb6662.jpg"); }
+.map-thumb-df5b25ec799444af { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-df5b25ec799444af.jpg"); }
+.map-thumb-907524d0da34dd2a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-907524d0da34dd2a.jpg"); }
+.map-thumb-c02b58ce69de7ef5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-c02b58ce69de7ef5.jpg"); }
+.map-thumb-738f2fa84dc9bf0c { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-738f2fa84dc9bf0c.jpg"); }
+.map-thumb-126cb88fa1bfe226 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-126cb88fa1bfe226.jpg"); }
+.map-thumb-7577c71857bb3716 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7577c71857bb3716.jpg"); }
+.map-thumb-994e28936c09a8e8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-994e28936c09a8e8.jpg"); }
+.map-thumb-82ea6c0827fb2ee1 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-82ea6c0827fb2ee1.jpg"); }
+.map-thumb-0ef164840b700278 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-0ef164840b700278.jpg"); }
+.map-thumb-7748011fbf350fd1 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7748011fbf350fd1.jpg"); }
+.map-thumb-038f55b3d25f917f { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-038f55b3d25f917f.jpg"); }
+.map-thumb-a58a4cb5273de3e9 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-a58a4cb5273de3e9.jpg"); }
+.map-thumb-5d916f490829bfe3 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5d916f490829bfe3.jpg"); }
+.map-thumb-43efaea45b51b717 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-43efaea45b51b717.jpg"); }
+.map-thumb-17971df3148ea79b { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-17971df3148ea79b.jpg"); }
+.map-thumb-eb5b33fe40760893 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-eb5b33fe40760893.jpg"); }
+.map-thumb-ea2a38d425b3f74b { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ea2a38d425b3f74b.jpg"); }
+.map-thumb-3b5dbf148a916022 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3b5dbf148a916022.jpg"); }
+.map-thumb-4e8c0883f106dfcf { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-4e8c0883f106dfcf.jpg"); }
+.map-thumb-14762c49059051c1 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-14762c49059051c1.jpg"); }
+.map-thumb-ba21cc405a2ef09d { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ba21cc405a2ef09d.jpg"); }
+.map-thumb-cf96e8c69c6c0860 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-cf96e8c69c6c0860.jpg"); }
+.map-thumb-62af5852b1741dcd { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-62af5852b1741dcd.jpg"); }
+.map-thumb-f1c93325a8fb6b9e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-f1c93325a8fb6b9e.jpg"); }
+.map-thumb-4bb55de0ec098336 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-4bb55de0ec098336.jpg"); }
+.map-thumb-9bc3ce3a374c72d0 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-9bc3ce3a374c72d0.jpg"); }
+.map-thumb-7b312fe5afa57f5a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-7b312fe5afa57f5a.jpg"); }
+.map-thumb-414eccb09db721a8 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-414eccb09db721a8.jpg"); }
+.map-thumb-75f6fd2df3bc4099 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-75f6fd2df3bc4099.jpg"); }
+.map-thumb-d04704164cc85c47 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d04704164cc85c47.jpg"); }
+.map-thumb-f02b0868886d1466 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-f02b0868886d1466.jpg"); }
+.map-thumb-f7c0e8a705d145b0 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-f7c0e8a705d145b0.jpg"); }
+.map-thumb-3a659a6a329d05ef { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3a659a6a329d05ef.jpg"); }
+.map-thumb-33d68553a8f0a309 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-33d68553a8f0a309.jpg"); }
+.map-thumb-3e4175be062783bd { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3e4175be062783bd.jpg"); }
+.map-thumb-e325f24918d7b2ab { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e325f24918d7b2ab.jpg"); }
+.map-thumb-ed5447767e96941a { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ed5447767e96941a.jpg"); }
+.map-thumb-894fba8c28248d92 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-894fba8c28248d92.jpg"); }
+.map-thumb-b9348d94a760a2be { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b9348d94a760a2be.jpg"); }
+.map-thumb-2b8069ab8a79a16e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-2b8069ab8a79a16e.jpg"); }
+.map-thumb-c26b826aa2832808 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-c26b826aa2832808.jpg"); }
+.map-thumb-4451bcd297c6f0e2 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-4451bcd297c6f0e2.jpg"); }
+.map-thumb-c7f90fb93a81bc9e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-c7f90fb93a81bc9e.jpg"); }
+.map-thumb-448a74573f807186 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-448a74573f807186.jpg"); }
+.map-thumb-d5adf73b4e79cb6c { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d5adf73b4e79cb6c.jpg"); }
+.map-thumb-25673e6583c25740 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-25673e6583c25740.jpg"); }
+.map-thumb-e6c80d34a4136397 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e6c80d34a4136397.jpg"); }
+.map-thumb-3241ddeff062be97 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-3241ddeff062be97.jpg"); }
+.map-thumb-270b062e99ddf21e { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-270b062e99ddf21e.jpg"); }
+.map-thumb-5fffefc152c603c3 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-5fffefc152c603c3.jpg"); }
+.map-thumb-202c0ae47276af69 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-202c0ae47276af69.jpg"); }
+.map-thumb-6415f35271976d97 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-6415f35271976d97.jpg"); }
+.map-thumb-d45eb9e1c8ebd2e5 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-d45eb9e1c8ebd2e5.jpg"); }
+.map-thumb-b5ef0d7b53a16a03 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-b5ef0d7b53a16a03.jpg"); }
+.map-thumb-e2a057c235cc4883 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e2a057c235cc4883.jpg"); }
+.map-thumb-ac5084a79c3b5c0b { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-ac5084a79c3b5c0b.jpg"); }
+.map-thumb-944d7a9e37b2be40 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-944d7a9e37b2be40.jpg"); }
+.map-thumb-e939a681a682af20 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-e939a681a682af20.jpg"); }
+.map-thumb-929842465c654f26 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-929842465c654f26.jpg"); }
+.map-thumb-652a0004abf83b51 { background-image: url("../workshop/panorama/images/custom_game/sws2cs2menus/maps/map-thumb-652a0004abf83b51.jpg"); }
+
+
+* { box-sizing: border-box; flex-shrink: 0; }
+body { margin: 0; overflow: hidden; font: 14px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; background: #151b20; color: #e4e8eb; }
+button { position: relative; font: inherit; cursor: pointer; color: inherit; text-align: left; border: 0; background: transparent; }
+button:focus-visible { outline: 1px solid #98c8bc; outline-offset: 2px; }
+span { display: block; }
+div { position: relative; }
+button:disabled { cursor: default; }
+#stage { width: 1920px; height: 1080px; position: absolute; transform-origin: top left; }
+.game { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 60% 35%, #39454c, #252f38 45%, #131c22 85%); }
+.game:before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 130px, #b8cdd706 131px), repeating-linear-gradient(90deg, transparent, transparent 160px, #b8cdd706 161px); transform: perspective(550px) rotateX(35deg) scale(2); }
+.preview-label { position: absolute; top: 32px; left: 36px; font-size: 12px; letter-spacing: 2px; color: #71838f; }
+.preview-note { position: absolute; bottom: 32px; width: 100%; text-align: center; color: #71838f; font-size: 12px; }
+#sw_root { display: flex; align-items: center; justify-content: center; }
+.root, #sw_root { pointer-events: none; }
+.menu-box { pointer-events: auto; overflow: hidden; }
+.window-header, .heading, .menu-footer, .item, .category { align-items: center; }
+.map-thumbnail { position: relative; overflow: hidden; display: flex; align-items: center; }
+.map-artwork { position: absolute; inset: 0; }
+.category { display: flex; }
+.nav-btn, .page-btn, .close-btn { display: flex; align-items: center; justify-content: center; }
+.item-body { overflow: hidden; }
+.menu-title, .item-text, .item-comment, #sw_operator, #sw_context { overflow: hidden; }
+.footer-text { overflow: hidden; }
+#toast { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; color: #b4cec5; display: none; }
+#reopen { position: absolute; inset: 0; margin: auto; width: 200px; height: 48px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; text-align: center; display: none; }
+.vote-heading, .vote-stat { justify-content: center; }
+.vote-timer, .vote-meta { align-items: center; }
+.vote-count, .vote-percent { line-height: 1.1; }
+.vote-meta { margin-top: 7px; }
+</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div><div class="root"><div id="sw_root"><div class="menu-box"><div class="window-header"><div id="sw_vote_heading" class="vote-heading hidden"><span id="sw_vote_eyebrow" class="vote-eyebrow"></span><span id="sw_vote_title" class="vote-title"></span></div><span id="sw_brand" class="window-title"></span><span id="sw_operator" class="operator"></span><div id="sw_vote_timer_box" class="vote-timer hidden"><span class="vote-clock">○</span><span id="sw_vote_timer" class="vote-timer-text"></span></div><button id="sw_close" class="close-btn"><span id="sw_close_text"></span></button></div><div class="panes"><div id="sw_sidebar" class="sidebar-nav"><span id="sw_navigation" class="nav-heading"></span><div class="categories"><button id="sw_category0" class="category"><span id="sw_category0_text"></span></button><button id="sw_category1" class="category"><span id="sw_category1_text"></span></button><button id="sw_category2" class="category"><span id="sw_category2_text"></span></button><button id="sw_category3" class="category"><span id="sw_category3_text"></span></button><button id="sw_category4" class="category"><span id="sw_category4_text"></span></button></div><span id="sw_sidebar_hint" class="sidebar-hint"></span></div><div class="workspace"><div class="content"><span id="sw_context" class="breadcrumb"></span><div class="heading"><span id="sw_title" class="menu-title"></span><span id="sw_count" class="count-badge"></span></div><div id="sw_comment" class="menu-comment"><span id="sw_comment_text"></span></div><span id="sw_section" class="section-label"></span><div class="menu-items"><button id="sw_item0" class="item"><div id="sw_item0_thumbnail" class="map-thumbnail hidden"><span id="sw_item0_no_image" class="no-image"></span><div id="sw_item0_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item0_text" class="item-text"></span><span id="sw_item0_comment" class="item-comment"></span><div id="sw_item0_vote_meta" class="vote-meta hidden"><span id="sw_item0_ckz_badge" class="vote-tier"></span><span id="sw_item0_vnl_badge" class="vote-tier"></span><span id="sw_item0_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item0_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item0_ckz_nub_tier" class="map-tier"></span><span id="sw_item0_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item0_vnl_nub_tier" class="map-tier"></span><span id="sw_item0_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item0_action" class="item-action"></span><div id="sw_item0_vote_stat" class="vote-stat hidden"><span id="sw_item0_votes" class="vote-count"></span><span id="sw_item0_percent" class="vote-percent"></span></div></button><button id="sw_item1" class="item"><div id="sw_item1_thumbnail" class="map-thumbnail hidden"><span id="sw_item1_no_image" class="no-image"></span><div id="sw_item1_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item1_text" class="item-text"></span><span id="sw_item1_comment" class="item-comment"></span><div id="sw_item1_vote_meta" class="vote-meta hidden"><span id="sw_item1_ckz_badge" class="vote-tier"></span><span id="sw_item1_vnl_badge" class="vote-tier"></span><span id="sw_item1_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item1_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item1_ckz_nub_tier" class="map-tier"></span><span id="sw_item1_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item1_vnl_nub_tier" class="map-tier"></span><span id="sw_item1_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item1_action" class="item-action"></span><div id="sw_item1_vote_stat" class="vote-stat hidden"><span id="sw_item1_votes" class="vote-count"></span><span id="sw_item1_percent" class="vote-percent"></span></div></button><button id="sw_item2" class="item"><div id="sw_item2_thumbnail" class="map-thumbnail hidden"><span id="sw_item2_no_image" class="no-image"></span><div id="sw_item2_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item2_text" class="item-text"></span><span id="sw_item2_comment" class="item-comment"></span><div id="sw_item2_vote_meta" class="vote-meta hidden"><span id="sw_item2_ckz_badge" class="vote-tier"></span><span id="sw_item2_vnl_badge" class="vote-tier"></span><span id="sw_item2_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item2_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item2_ckz_nub_tier" class="map-tier"></span><span id="sw_item2_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item2_vnl_nub_tier" class="map-tier"></span><span id="sw_item2_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item2_action" class="item-action"></span><div id="sw_item2_vote_stat" class="vote-stat hidden"><span id="sw_item2_votes" class="vote-count"></span><span id="sw_item2_percent" class="vote-percent"></span></div></button><button id="sw_item3" class="item"><div id="sw_item3_thumbnail" class="map-thumbnail hidden"><span id="sw_item3_no_image" class="no-image"></span><div id="sw_item3_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item3_text" class="item-text"></span><span id="sw_item3_comment" class="item-comment"></span><div id="sw_item3_vote_meta" class="vote-meta hidden"><span id="sw_item3_ckz_badge" class="vote-tier"></span><span id="sw_item3_vnl_badge" class="vote-tier"></span><span id="sw_item3_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item3_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item3_ckz_nub_tier" class="map-tier"></span><span id="sw_item3_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item3_vnl_nub_tier" class="map-tier"></span><span id="sw_item3_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item3_action" class="item-action"></span><div id="sw_item3_vote_stat" class="vote-stat hidden"><span id="sw_item3_votes" class="vote-count"></span><span id="sw_item3_percent" class="vote-percent"></span></div></button><button id="sw_item4" class="item"><div id="sw_item4_thumbnail" class="map-thumbnail hidden"><span id="sw_item4_no_image" class="no-image"></span><div id="sw_item4_artwork" class="map-artwork"></div></div><div class="item-body"><span id="sw_item4_text" class="item-text"></span><span id="sw_item4_comment" class="item-comment"></span><div id="sw_item4_vote_meta" class="vote-meta hidden"><span id="sw_item4_ckz_badge" class="vote-tier"></span><span id="sw_item4_vnl_badge" class="vote-tier"></span><span id="sw_item4_vote_info" class="vote-meta-text"></span></div></div><div id="sw_item4_tiers" class="map-tiers hidden"><div class="map-tier-pair"><span id="sw_item4_ckz_nub_tier" class="map-tier"></span><span id="sw_item4_ckz_pro_tier" class="map-tier"></span></div><div class="map-tier-pair"><span id="sw_item4_vnl_nub_tier" class="map-tier"></span><span id="sw_item4_vnl_pro_tier" class="map-tier"></span></div></div><span id="sw_item4_action" class="item-action"></span><div id="sw_item4_vote_stat" class="vote-stat hidden"><span id="sw_item4_votes" class="vote-count"></span><span id="sw_item4_percent" class="vote-percent"></span></div></button></div></div><div class="menu-footer"><button id="sw_home" class="nav-btn"><span id="sw_home_text"></span></button><button id="sw_back" class="nav-btn"><span id="sw_back_text"></span></button><span id="sw_footer" class="footer-text"></span><button id="sw_prev" class="page-btn"><span id="sw_prev_text"></span></button><span id="sw_page" class="page-text"></span><button id="sw_next" class="page-btn"><span id="sw_next_text"></span></button></div></div></div></div></div></div><div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>
+const $ = id => document.getElementById(id);
+const text = (id, value) => { $(id).textContent = value; };
+const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
+const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
+const thumbnailClasses = {};
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) votePage(); else render(); });
+const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
+const voteMode = true;
+const stack = [];
+let activeCategory = 0;
+const item = (name, comment, action, danger=false, disabled=false) => ({name, comment, action, danger, disabled});
+function push(title, comment, items, layout='list') { stack.push({title,comment,items,layout,page:0}); render(); }
+function toast(message) { text('toast', '预览：'+message); $('toast').style.display='block'; clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500); }
+function selectCategory(index) { activeCategory=index; stack.length=0; if(index===0) players(); else if(index===1) mapManagement(); else if(index===2) banFilters(); else serverMenu(); }
+function home() { if(voteMode) { votePage(); return; } if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
+function reservation() {
+ const ckzNub=[2,3,null,5,1,6,4,7,8], ckzPro=[3,null,4,6,2,7,5,8,9], vnlNub=[4,null,2,6,3,7,5,8,9], vnlPro=[5,6,null,7,4,8,6,9,10]; // Illustrative preview data, not real map ratings.
+ const items=maps.map(([name,id],i)=>({...item(name,'作者信息不可用 · '+name,()=>{
+  toast('已预定 '+name+'，使用 !rtv 同意换图'); $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
+ }), map:true, ckzNub:ckzNub[i], ckzPro:ckzPro[i], vnlNub:vnlNub[i], vnlPro:vnlPro[i], workshopId:id}));
+ push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
+}
+
+// Demonstration only: the browser preview simulates the RTV ballot card, countdown and E hold.
+const voteSample = [
+ {name:'kz_angina', author:'Author unavailable', ckzNub:1, vnlNub:2, votes:2},
+ {name:'kz_angina_x', author:'', ckzNub:2, vnlNub:4, votes:1},
+ {name:'kz_antimony', author:'', ckzNub:4, vnlNub:5, votes:0},
+ {name:'kz_asteroid_beach', author:'', ckzNub:5, vnlNub:3, votes:3},
+ {name:'kz_avalon', author:'', ckzNub:3, vnlNub:6, votes:2}
+];
+let voteIndex=0, voteClock=58, voteInterval=null, voteHoldTimer=null, voteHolding=false;
+function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
+function drawVoteCard() {
+ const total=voteSample.reduce((sum,v)=>sum+v.votes,0);
+ for(let i=0;i<voteSample.length;i++) {
+  const row=$('sw_item'+i);
+  row.classList.toggle('selected',i===voteIndex);
+  text('sw_item'+i+'_votes',String(voteSample[i].votes));
+  text('sw_item'+i+'_percent',(total?Math.round(voteSample[i].votes*100/total):0)+'%');
+ }
+ text('sw_vote_timer',Math.floor(Math.max(0,voteClock)/60)+':'+String(Math.max(0,voteClock)%60).padStart(2,'0'));
+}
+function votePage() {
+ clearInterval(voteInterval); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; voteClock=58; voteIndex=0;
+ $('sw_root').className='map-vote single-page'; $('sw_root').classList.remove('hidden'); $('reopen').style.display='none';
+ $('sw_sidebar').classList.add('hidden'); $('sw_comment').classList.add('hidden'); $('sw_home').classList.add('hidden'); $('sw_back').classList.add('hidden');
+ for(let i=0;i<5;i++) $('sw_category'+i).classList.add('hidden');
+ $('sw_vote_heading').classList.remove('hidden'); $('sw_vote_timer_box').classList.remove('hidden');
+ text('sw_vote_eyebrow','MAP VOTE'); text('sw_vote_title','Pick the next map'); text('sw_close_text','×');
+ text('sw_footer','W/S Select   ·   Hold E to vote   ·   Click to vote'); text('sw_page','1 / 1');
+ for(let i=0;i<voteSample.length;i++) {
+  const v=voteSample[i], row=$('sw_item'+i);
+  row.className='item'+(i===voteIndex?' selected':''); row.disabled=false;
+  $('sw_item'+i+'_thumbnail').classList.remove('hidden'); $('sw_item'+i+'_tiers').classList.add('hidden');
+  $('sw_item'+i+'_vote_meta').classList.remove('hidden'); $('sw_item'+i+'_vote_stat').classList.remove('hidden');
+  $('sw_item'+i+'_comment').classList.add('hidden'); $('sw_item'+i+'_action').classList.add('hidden');
+  $('sw_item'+i+'_artwork').className='map-artwork '+(thumbnailClasses[maps[i][1]]||'');
+  text('sw_item'+i+'_no_image','No preview'); text('sw_item'+i+'_text',v.name); text('sw_item'+i+'_comment','');
+  for(const [suffix,tier,label] of [['ckz_badge',v.ckzNub,'CKZ NUB '],['vnl_badge',v.vnlNub,'VNL NUB ']]) {
+   const badge=$('sw_item'+i+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  text('sw_item'+i+'_vote_info',v.author||''); $('sw_item'+i+'_vote_info').classList.toggle('hidden',!v.author);
+  row.onclick=()=>castPreviewVote(i);
+ }
+ drawVoteCard();
+ voteInterval=setInterval(()=>{ if(voteClock>0) voteClock--; drawVoteCard(); },1000);
+}
+function castPreviewVote(index) {
+ if($('sw_root').classList.contains('hidden')) return;
+ clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; clearInterval(voteInterval); voteInterval=null;
+ for(let i=0;i<voteSample.length;i++) $('sw_item'+i).classList.remove('holding');
+ voteSample[index].votes++;
+ toast('已投票：'+voteSample[index].name+'（预览，真实 HUD 投完会关闭）');
+ $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
+}
+window.addEventListener('keydown',event=>{
+ if(!voteMode || $('sw_root').classList.contains('hidden')) return;
+ const key=event.key.toLowerCase();
+ if(key==='w'||key==='s') { event.preventDefault(); if(voteHolding) return; voteIndex=(voteIndex+(key==='s'?1:-1)+voteSample.length)%voteSample.length; drawVoteCard(); }
+ if(key==='e' && !voteHolding) { event.preventDefault(); voteHolding=true; const index=voteIndex; $('sw_item'+index).classList.add('holding'); voteHoldTimer=setTimeout(()=>{ voteHoldTimer=null; voteHolding=false; castPreviewVote(index); },800); }
+});
+window.addEventListener('keyup',event=>{
+ if(!voteMode) return;
+ if(event.key.toLowerCase()==='e' && voteHolding) { event.preventDefault(); clearTimeout(voteHoldTimer); voteHoldTimer=null; voteHolding=false; $('sw_item'+voteIndex).classList.remove('holding'); }
+});
+function players() { push('玩家操作','选择在线玩家进行管理或观战。受保护的玩家仅可观战。',people.map((name,i)=>item(name+' ['+(i%2?'CT':'SPEC')+']',i===0?'目标受免疫等级保护。':'#'+i+'  ·  7656119800000000'+i,()=>actions(name),false,i===0))); }
+function actions(name) { push('操作: '+name,'当前目标 · '+name,[
+ item('观战该玩家','加入观战队伍，并切换至该玩家的第一人称视角',()=>{toast('正在观战 '+name);$('sw_root').classList.add('hidden');$('reopen').style.display='block';}),
+ item('踢出','断开连接，玩家仍可重新加入',()=>confirm('踢出 '+name+'?', '即将踢出 '+name+'。玩家将立即断开连接，之后仍可重新加入。','确认踢出',()=>{toast('已踢出 '+name);home();},true),true),
+ item('封禁','选择时长，限制玩家加入服务器',()=>durations(name),true),
+ ...['处决','拍击（10 伤害）','重生','冻结（5 秒）','禁麦（默认时长）','禁言（默认时长）','沉默（默认时长）'].map(action=>item(action,'',()=>toast('已执行'+action+' · '+name))) ]); }
+function durations(name) { push('封禁: '+name,'选择封禁时长，下一步核对并确认。',['30 秒','60 秒','1 小时','1 天','3 天','7 天','30 天','永久'].map(duration=>item(duration,'',()=>confirm('封禁 '+name+'?','即将封禁 '+name+'，时长：'+duration+'。确认后将断开连接并限制加入服务器。','确认封禁',()=>{toast('已封禁 '+name+' · '+duration);home();},true)))); }
+// Demonstration state only: no server requests or real countdown run in this preview.
+const mapState={paused:false,pending:'kz_angina'};
+function mapManagement(replace=false) {
+ if(replace) stack.pop();
+ const status=mapState.paused?'地图更换已暂停 · XBDJ':mapState.pending?'等待换图：'+mapState.pending+' · 来源：rtv · 倒计时':'允许换图 · 当前没有待执行的换图';
+ push('地图管理',status,[
+  item('浏览并更换地图','选择服务器地图',()=>mapList()),
+  item('立即取消本次换图','取消倒计时或下载后的切换；玩家可以重新发起投票。',()=>{mapState.pending=null;toast('本次换图已取消，已清空旧投票');mapManagement(true);}),
+  item('立即暂停地图更换','取消当前换图，并阻止新的 RTV 和管理员换图，直到手动恢复。',()=>{mapState.paused=true;mapState.pending=null;toast('已暂停地图更换');mapManagement(true);},false,mapState.paused),
+  item('恢复地图更换','恢复后需要重新投票，旧换图不会自动执行。',()=>{mapState.paused=false;toast('已恢复地图更换');mapManagement(true);},false,!mapState.paused),
+  item('刷新换图状态','',()=>mapManagement(true))
+ ]);
+}
+function serverMenu() { push('服务器管理','服务器状态与管理员设置',[
+ item('当前服务器','kz_angina · 7 players',()=>{},false,true),
+ item('我的管理员信息','',()=>push('我的管理员信息','XBDJ',[item('SteamID','76561198000000001',()=>{},false,true),item('权限组','owner',()=>{},false,true)])),
+ item('重新加载管理员名单','',()=>toast('管理员名单已重新加载')),
+ item('审计日志目录','data/plugins/sws2-cs2admin/audit',()=>{},false,true)
+ ]); }
+function mapList() {
+ const items=maps.map(([name,id])=>({...item(name,'CKZ NUB ? / PRO ? | VNL NUB ? / PRO ? · Workshop ID: '+id,()=>confirm(
+  '更换地图至 '+name+'?',
+  '将切换至 '+name+'（'+id+'）。确认后开始 3 秒倒计时；未安装的工坊地图会先下载。',
+  '确认更换地图',
+  ()=>{if(mapState.paused){toast('地图更换已暂停，请先恢复');}else{mapState.pending=name;toast('开始换图 · '+name);}selectCategory(1);}
+ )),map:true,workshopId:id}));
+ push('地图管理','从配置的地图中选择。未安装的工坊地图会在确认后按需下载。',items,'map-picker');
+}
+// Sample history only; the native plugin queries SQLite asynchronously in bounded pages.
+const banStatuses=['有效封禁','永久封禁','临时封禁','已过期','已解封','全部记录'];
+const banHistory=Array.from({length:11},(_,i)=>({name:['山海','Alice','夜航星'][i%3]+' '+(i+1),steam:'76561198000000'+String(i+10).padStart(3,'0'),reason:'违反服务器规则',admin:'XBDJ',status:i<4?1:i<7?2:i<9?3:4}));
+function banFilters() { push('封禁管理','搜索：!bans 昵称或SteamID --status=all；可组合管理员与日期条件。',banStatuses.map((name,status)=>item(name,'',()=>banResults(status,0)))); }
+function banResults(status,page) {
+ const records=banHistory.filter(x=>status===5||(status===0?x.status<3:x.status===status)), pages=Math.max(1,Math.ceil(records.length/3));
+ const items=records.slice(page*3,page*3+3).map(ban=>item(ban.name+' · '+ban.steam,ban.reason+' · '+ban.admin,()=>banDetails(ban)));
+ if(!items.length) items.push(item('没有符合条件的封禁记录','',()=>{},false,true));
+ function move(next) { stack.pop(); banResults(status,next); }
+ if(page>0) items.push(item('上一批记录','',()=>move(page-1)));
+ if(page+1<pages) items.push(item('下一批记录','',()=>move(page+1)));
+ push('封禁管理',banStatuses[status]+' · '+records.length+' 条记录 · 第 '+(page+1)+' / '+pages+' 页',items);
+}
+function banDetails(ban) {
+ const items=[];
+ if(ban.status<3) items.push(item('解封此玩家','核对记录并选择解封原因',()=>unbanReasons(ban)));
+ for(const [name,value] of [['封禁原因',ban.reason],['执行管理员',ban.admin+' · 76561198000000001'],['封禁时间','2026-11-14 21:00:00'],['到期时间',ban.status===1?'永久':'2026-11-21 21:00:00']]) items.push(item(name,value,()=>{},false,true));
+ push(ban.name,'SteamID: '+ban.steam,items);
+}
+function unbanReasons(ban) {
+ const items=['误封纠正','申诉通过','管理员复核'].map(reason=>item(reason,'',()=>{
+  confirm('解封此玩家','玩家：'+ban.name+' · '+ban.steam+'。原因：'+reason+'。','确认解封',()=>{ban.status=4;toast('已解封 '+ban.name);selectCategory(2);});
+ }));
+ push('解封此玩家','选择解封原因；自定义原因：!unban SteamID 原因。',items);
+}
+function confirm(title, comment, label, action, danger=false) { push(title,comment,[item(label,'',action,danger),item('取消','返回上一步',()=>{stack.pop();render();})],'confirmation'); }
+function render() {
+ const frame=stack.at(-1), size=frame.layout==='map-picker'?4:5, pages=Math.ceil(frame.items.length/size), rows=frame.items.slice(frame.page*size,(frame.page+1)*size);
+ $('sw_root').className=(reservationMode?'':'sidebar ')+frame.layout;
+ $('sw_sidebar').classList.toggle('hidden',reservationMode);
+ text('sw_brand',reservationMode?'预定下一张地图':'管理员面板'); text('sw_operator','XBDJ'); text('sw_context', [reservationMode?'地图预定':'管理员面板',...stack.map(x=>x.title)].slice(-3).join('  /  '));
+ text('sw_navigation','管理功能'); text('sw_sidebar_hint','选择功能，切换右侧操作内容。');
+ for(let i=0;i<5;i++) {
+  const el=$('sw_category'+i); el.className='category'+(i>3?' hidden':'')+(i===activeCategory?' selected':'');
+  if(i<4) { text('sw_category'+i+'_text',['玩家操作','地图管理','封禁管理','服务器管理'][i]); el.onclick=()=>selectCategory(i); }
+ }
+ text('sw_title',frame.title); text('sw_comment_text',frame.comment); text('sw_count',frame.items.length+' 个选项'); text('sw_section',frame.layout==='confirmation'?'请核对操作信息':frame.layout==='map-picker'?'地图列表 · NUB 存点 / PRO 裸跳':'可用操作');
+ text('sw_page',(frame.page+1)+' / '+pages); text('sw_footer','点击选项继续操作'); text('sw_home_text','首页'); text('sw_back_text','返回'); text('sw_close_text','关闭'); text('sw_prev_text','上一页'); text('sw_next_text','下一页');
+ for(let i=0;i<5;i++) {
+  const row=rows[i], el=$('sw_item'+i); el.className='item'+(!row?' hidden':'')+(row?.danger?' destructive':'')+(row?.disabled?' disabled':'')+(row?.map?' map-row':''); el.disabled=!row||!!row.disabled;
+  $('sw_item'+i+'_thumbnail').classList.toggle('hidden',!row?.map); $('sw_item'+i+'_tiers').classList.toggle('hidden',!row?.map);
+  $('sw_item'+i+'_artwork').className='map-artwork '+(thumbnailClasses[row?.workshopId]||'');
+  for (const [suffix,key,label] of [['ckz_nub_tier','ckzNub','CKZ NUB'],['ckz_pro_tier','ckzPro','CKZ PRO'],['vnl_nub_tier','vnlNub','VNL NUB'],['vnl_pro_tier','vnlPro','VNL PRO']]) { text('sw_item'+i+'_'+suffix,row?.[key]?label+' 等级 '+row[key]:label+' 等级未知'); } text('sw_item'+i+'_no_image','暂无图片');
+  if(!row) continue;
+  text('sw_item'+i+'_text',row.name); text('sw_item'+i+'_comment',row.comment); text('sw_item'+i+'_action',row.disabled?'不可用':'选择');
+  $('sw_item'+i+'_comment').classList.toggle('hidden',!row.comment); el.onclick=row.action;
+ }
+ $('sw_home').classList.add('hidden'); $('sw_back').classList.toggle('hidden',stack.length<2);
+ $('sw_prev').disabled=frame.page===0; $('sw_next').disabled=frame.page===pages-1;
+ $('sw_prev').classList.toggle('disabled',$('sw_prev').disabled); $('sw_next').classList.toggle('disabled',$('sw_next').disabled);
+}
+$('sw_prev').onclick=()=>{stack.at(-1).page--;render();}; $('sw_next').onclick=()=>{stack.at(-1).page++;render();};
+$('sw_back').onclick=()=>{stack.pop();render();};
+$('sw_close').onclick=()=>{$('sw_root').classList.add('hidden');$('reopen').style.display='block';};
+$('reopen').onclick=()=>{$('reopen').style.display='none';home();};
+function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
+window.addEventListener('resize',resize);home();resize();
+
+if(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }
+
+if(voteMode) { document.querySelector('.preview-note').textContent='RTV 选票预览 · 示例票数、倒计时与长按 E 仅用于预览 · 游戏内由 !rtv 触发'; text('reopen','重新打开 !rtv'); }
+</script></html>
