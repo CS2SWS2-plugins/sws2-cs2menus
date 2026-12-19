@@ -98,15 +98,16 @@ HUD ID 与 mapmanager 中的地图工坊 ID 不同；本插件不会从地图标
 | --- | --- | --- |
 | `!admin` | 左侧玩家/地图/封禁/服务器管理分类，右侧列表与确认 | admin 校验权限并执行动作，地图操作交给 mapmanager |
 | `!yd` | 四张地图一页，截图、四类评分；选择后关闭 | rockthevote 记录预定 |
+| `!yd kz_a` 等名称前缀 | 左侧 `MapPrefixPicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 并点击地图预定 | rockthevote 根据名称开头筛选，选择后记录预定 |
 | 无预定 `!rtv` 达到门槛 | 左侧半透明 `MapVote` 面板每页最多五张地图，显示倒计时、CKZ NUB 与 VNL NUB 彩色等级、票数和百分比。每页下方固定「保持当前地图」。按住 E 并点击投票，松开 E 恢复视角。提交后关闭本人面板 | rockthevote 统计多数/平票随机并推送实时数据，mapmanager 换图 |
 
-每位玩家使用独立面板和导航状态，普通菜单打开期间捕获输入，投票面板仅在按住 E 时捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。`MapVote` 只供无预定的 RTV 选票使用，`!yd` 预定与 `!admin` 管理菜单保持原布局；它需要菜单插件与重新编译的 HUD addon 同时更新。
+每位玩家使用独立面板和导航状态，普通菜单打开期间捕获输入，投票和前缀搜索面板仅在按住 E 时捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。`MapVote` 只供无预定的 RTV 选票使用，无参数 `!yd` 与 `!admin` 管理菜单保持原布局；它需要菜单插件与重新编译的 HUD addon 同时更新。
 
 取消/暂停 RTV、统计票数、管理员资格均由业务插件负责；menus 本身不维护地图顺序、预定或封禁。
 
 ## 地图截图与四类评分
 
-地图 HUD 使用稳定地图 ID 对应的本地截图。admin 与 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。
+地图 HUD 使用稳定地图 ID 对应的本地截图。admin 与无参数 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；前缀搜索和 RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。
 
 评分来自 mapmanager，改配置后重开菜单即可。截图是 addon 内 CSS 背景，运行时 Steam 预览 URL 不会自动替换它。更换地图目录后，可在本仓库运行：
 
@@ -118,7 +119,7 @@ python3 tools/build_hud_preview.py
 
 离线图片映射、缓存处理和编译步骤见 [截图说明](workshop/README.md#map-reservation-pictures)。随后重新编译 XML、两个 CSS 文件及图片，更新同一个 HUD addon，客户端重连。仅改评分/显示名称无需重做截图，稳定 ID 改变时需更新图片映射。
 
-浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览中按住 E 可点击地图、保持当前地图、翻页或关闭。单独长按不会投票。打开 `preview/rtv-vote.html?lang=en` 可查看英文选票。
+浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 、[前缀搜索预览](preview/index.html?menu=prefix&prefix=kz_a) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览中按住 E 可点击地图、保持当前地图、翻页或关闭。单独长按不会投票。打开 `preview/rtv-vote.html?lang=en` 可查看英文选票。
 
 ## 常见问题与升级
 
@@ -295,7 +296,7 @@ map unloads, or the plugin is unloaded.
 `.Tag(new MapMenuOptionAppearance(map.CkzNubTier, map.CkzProTier, map.VnlNubTier, map.VnlProTier, map.Id))` for independent
 CKZ NUB/PRO and VNL NUB/PRO badges and a packaged thumbnail keyed by the stable map ID. Missing ratings
 show an unknown label for that category, and missing pictures show a placeholder.
-`!yd`, unreserved RTV ballots and administrator Map management use this layout and the same screenshot assets. The left category column remains text-only.
+Plain `!yd` and administrator Map management use this layout. Prefix searches and RTV ballots share the screenshots and the compact left-hand panel. The left category column remains text-only.
 Generate screenshots with `tools/build_map_thumbnails.py` before compiling the addon;
 see [map picture instructions](workshop/README.md#map-reservation-pictures).
 

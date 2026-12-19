@@ -460,6 +460,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         var mapPicker = menu.Layout == MenuLayout.MapPicker;
         var mapVote = menu.Layout == MenuLayout.MapVote;
+        var prefixPicker = menu.Layout == MenuLayout.MapPrefixPicker;
+        var compact = frame.IsCompactMapMenu;
         frame.Populate(visibleOptions);
         var localizer = _core.Translation.GetPlayerLocalizer(player);
         var pageItems = frame.PageItems;
@@ -487,9 +489,9 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
         SetClassLocked(session, "sw_root", "confirmation", menu.Layout == MenuLayout.Confirmation);
         SetClassLocked(session, "sw_root", "map-picker", mapPicker);
-        SetClassLocked(session, "sw_root", "map-vote", mapVote);
+        SetClassLocked(session, "sw_root", "map-vote", compact);
         SetClassLocked(session, "sw_root", "single-page", frame.PageCount <= 1);
-        SetClassLocked(session, "sw_vote_heading", "hidden", !mapVote);
+        SetClassLocked(session, "sw_vote_heading", "hidden", !compact);
         SetClassLocked(session, "sw_vote_timer_box", "hidden", !mapVote);
         SetClassLocked(session, "sw_keep", "hidden", frame.KeepOption is null);
         if (frame.KeepOption is { } pinned)
@@ -503,7 +505,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         SetTextLocked(session, "sw_operator", player.Name);
         SetTextLocked(session, "sw_context", string.Join("  /  ", session.Stack.TakeLast(3).Select(item => item.Menu.Title)));
         SetTextLocked(session, "sw_title", menu.Title);
-        SetTextLocked(session, "sw_vote_eyebrow", localizer["cs2menus.hud.vote.eyebrow"]);
+        SetTextLocked(session, "sw_vote_eyebrow", localizer[prefixPicker ? "cs2menus.hud.reserve.eyebrow" : "cs2menus.hud.vote.eyebrow"]);
         SetTextLocked(session, "sw_vote_title", menu.Title);
         SetTextLocked(session, "sw_vote_timer", menu.Comment ?? string.Empty);
         SetTextLocked(session, "sw_page", $"{frame.Page + 1} / {frame.PageCount}");
@@ -511,18 +513,19 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         SetTextLocked(session, "sw_section", localizer[menu.Layout == MenuLayout.Confirmation
             ? "cs2menus.hud.confirmation" : mapPicker ? "cs2menus.hud.maps" : "cs2menus.hud.section"]);
         SetTextLocked(session, "sw_comment_text", menu.Comment ?? string.Empty);
-        SetTextLocked(session, "sw_footer", localizer[mapVote ? "cs2menus.hud.vote.footer" : "cs2menus.hud.footer"]);
+        SetTextLocked(session, "sw_footer", localizer[prefixPicker ? "cs2menus.hud.reserve.footer"
+            : mapVote ? "cs2menus.hud.vote.footer" : "cs2menus.hud.footer"]);
         SetTextLocked(session, "sw_back_text", KeepOnOneLine(localizer["cs2menus.hud.back"]));
         SetTextLocked(session, "sw_home_text", localizer["cs2menus.hud.home"]);
-        SetTextLocked(session, "sw_close_text", mapVote ? "×" : localizer["cs2menus.hud.close"]);
-        SetTextLocked(session, "sw_prev_text", mapVote ? "‹" : localizer["cs2menus.hud.previous"]);
-        SetTextLocked(session, "sw_next_text", mapVote ? "›" : localizer["cs2menus.hud.next"]);
-        SetClassLocked(session, "sw_comment", "hidden", mapVote || string.IsNullOrWhiteSpace(menu.Comment));
+        SetTextLocked(session, "sw_close_text", compact ? "×" : localizer["cs2menus.hud.close"]);
+        SetTextLocked(session, "sw_prev_text", compact ? "‹" : localizer["cs2menus.hud.previous"]);
+        SetTextLocked(session, "sw_next_text", compact ? "›" : localizer["cs2menus.hud.next"]);
+        SetClassLocked(session, "sw_comment", "hidden", compact || string.IsNullOrWhiteSpace(menu.Comment));
 
         for (var i = 0; i < ItemSlots; i++)
         {
             var panel = $"sw_item{i}";
-            var mapAppearance = i < pageItems.Length && (mapPicker || mapVote) ? pageItems[i].Tag as MapMenuOptionAppearance : null;
+            var mapAppearance = i < pageItems.Length && (mapPicker || compact) ? pageItems[i].Tag as MapMenuOptionAppearance : null;
             var thumbnailClass = mapAppearance?.ThumbnailClass;
             if (session.ThumbnailClasses[i] != thumbnailClass)
             {
@@ -537,9 +540,9 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                 session.ThumbnailClasses[i] = thumbnailClass;
             }
             SetClassLocked(session, panel, "map-row", mapPicker);
-            SetClassLocked(session, $"{panel}_thumbnail", "hidden", !(mapPicker || mapVote));
+            SetClassLocked(session, $"{panel}_thumbnail", "hidden", !(mapPicker || compact));
             SetClassLocked(session, $"{panel}_tiers", "hidden", !mapPicker);
-            SetClassLocked(session, $"{panel}_vote_meta", "hidden", !mapVote);
+            SetClassLocked(session, $"{panel}_vote_meta", "hidden", !compact);
             SetClassLocked(session, $"{panel}_vote_stat", "hidden", !mapVote);
             if (i >= pageItems.Length)
             {
@@ -564,12 +567,12 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                         : localizer["cs2menus.hud.tier_unknown", label]);
                 }
             }
-            if (mapVote)
+            if (compact)
             {
                 SetTextLocked(session, $"{panel}_no_image", localizer["cs2menus.hud.no_image"]);
                 SetVoteTierLocked(session, $"{panel}_ckz_badge", "CKZ NUB", mapAppearance?.CkzNubTier, localizer);
                 SetVoteTierLocked(session, $"{panel}_vnl_badge", "VNL NUB", mapAppearance?.VnlNubTier, localizer);
-                SetVoteStatsLocked(session, panel, mapAppearance);
+                if (mapVote) SetVoteStatsLocked(session, panel, mapAppearance);
             }
             var appearance = option.Tag as MenuOptionAppearance;
             var comment = option.Comment ?? _config.Menu.DefaultComment;
@@ -597,9 +600,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
     private void UpdateInputLocked(PlayerSession session, HudMenuFrame frame)
     {
-        var mapVote = frame.Menu.Layout == MenuLayout.MapVote;
         SetInputCaptureLocked(session, frame.WantsInput);
-        SetClassLocked(session, "sw_root", "vote-active", mapVote && frame.VoteKeyDown && session.InputCapture == true);
+        SetClassLocked(session, "sw_root", "vote-active", frame.IsCompactMapMenu && frame.UseKeyDown && session.InputCapture == true);
     }
 
     private void SetVoteStatsLocked(PlayerSession session, string panel, MapMenuOptionAppearance? appearance)
@@ -755,8 +757,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         {
             if (!TryGetSession(@event.PlayerId, out var session) || session.Stack.Count == 0) return;
             var frame = session.Stack[^1];
-            if (frame.Menu.Layout != MenuLayout.MapVote) return;
-            frame.VoteKeyDown = @event.Pressed;
+            if (!frame.IsCompactMapMenu) return;
+            frame.UseKeyDown = @event.Pressed;
             UpdateInputLocked(session, frame);
         }
     }

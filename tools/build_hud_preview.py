@@ -86,16 +86,19 @@ const text = (id, value) => { $(id).textContent = value; };
 const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
 const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
 const thumbnailClasses = {};
-Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(voteMode) drawVoteCard(); else render(); });
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(compactMode) drawCompactCard(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
 const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';
+const prefixMode = !voteMode && new URLSearchParams(location.search).get('menu')==='prefix';
+const prefix = (new URLSearchParams(location.search).get('prefix')||'kz_a').trim();
+const compactMode = voteMode || prefixMode;
 const stack = [];
 let activeCategory = 0;
 const item = (name, comment, action, danger=false, disabled=false) => ({name, comment, action, danger, disabled});
 function push(title, comment, items, layout='list') { stack.push({title,comment,items,layout,page:0}); render(); }
 function toast(message) { text('toast', '预览：'+message); $('toast').style.display='block'; clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500); }
 function selectCategory(index) { activeCategory=index; stack.length=0; if(index===0) players(); else if(index===1) mapManagement(); else if(index===2) banFilters(); else serverMenu(); }
-function home() { if(voteMode) { votePage(); return; } if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
+function home() { if(compactMode) { compactPage(); return; } if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
 function reservation() {
  const ckzNub=[2,3,null,5,1,6,4,7,8], ckzPro=[3,null,4,6,2,7,5,8,9], vnlNub=[4,null,2,6,3,7,5,8,9], vnlPro=[5,6,null,7,4,8,6,9,10]; // Illustrative preview data, not real map ratings.
  const items=maps.map(([name,id],i)=>({...item(name,'作者信息不可用 · '+name,()=>{
@@ -104,69 +107,80 @@ function reservation() {
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
 }
 
-// Sample data only. Hold E to enable the pointer, never to submit a choice.
+// Sample data only. Both compact layouts use hold-E mouse interaction.
 const english = new URLSearchParams(location.search).get('lang')==='en';
-const voteMaps=maps.map(([name,id],i)=>({
+const compactMaps=maps.map(([name,id],i)=>({
  name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
-}));
+})).filter(map=>!prefixMode || map.name.toLowerCase().startsWith(prefix.toLowerCase()));
 const keep={name:english?'Keep current map':'保持当前地图',votes:1};
-const votePages=Math.ceil(voteMaps.length/5);
-let voteIndex=0, voteClock=58, voteInterval=null;
+const compactPages=Math.ceil(compactMaps.length/5);
+let compactIndex=0, voteClock=58, voteInterval=null;
 function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
-function votePage() {
- clearInterval(voteInterval); voteClock=58; voteIndex=0;
+function compactPage() {
+ clearInterval(voteInterval); voteClock=58; compactIndex=0;
+ if(!compactMaps.length) { closeCompact(); toast((english?'No maps found: ':'未找到地图：')+prefix); return; }
  $('sw_root').className='map-vote'; $('reopen').style.display='none';
- $('sw_root').classList.toggle('single-page',votePages===1);
+ $('sw_root').classList.toggle('single-page',compactPages===1);
  for(const id of ['sw_sidebar','sw_comment','sw_home','sw_back']) $(id).classList.add('hidden');
- for(const id of ['sw_vote_heading','sw_vote_timer_box','sw_keep']) $(id).classList.remove('hidden');
- text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
+ $('sw_vote_heading').classList.remove('hidden');
+ for(const id of ['sw_vote_timer_box','sw_keep']) $(id).classList.toggle('hidden',prefixMode);
+ if(prefixMode) {
+  text('sw_vote_eyebrow',english?'MAP RESERVATION':'地图预定');
+  text('sw_vote_title',prefix+' · '+(english?'Matches: '+compactMaps.length:'匹配 '+compactMaps.length+' 张地图'));
+  text('sw_footer',english?'Hold and click to reserve':'按住并点击地图预定');
+ } else {
+  text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
+  text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
+ }
  text('sw_close_text','×'); text('sw_prev_text','‹'); text('sw_next_text','›');
- text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
  text('sw_keep_text',keep.name); text('sw_keep_hint',english?'Time limit stays the same':'继续游玩，剩余时间不变');
- $('sw_prev').onclick=()=>{voteIndex--;drawVoteCard();};
- $('sw_next').onclick=()=>{voteIndex++;drawVoteCard();};
- $('sw_keep').onclick=()=>castPreviewVote(keep);
- $('sw_close').onclick=closeVote;
- drawVoteCard();
- voteInterval=setInterval(()=>{voteClock--;drawVoteClock();if(voteClock<=0) closeVote();},1000);
+ $('sw_prev').onclick=()=>{compactIndex--;drawCompactCard();};
+ $('sw_next').onclick=()=>{compactIndex++;drawCompactCard();};
+ $('sw_keep').onclick=()=>selectCompactMap(keep);
+ $('sw_close').onclick=closeCompact;
+ drawCompactCard();
+ if(voteMode) voteInterval=setInterval(()=>{voteClock--;drawVoteClock();if(voteClock<=0) closeCompact();},1000);
 }
 function drawVoteClock() {
  text('sw_vote_timer',Math.floor(voteClock/60)+':'+String(voteClock%60).padStart(2,'0'));
 }
-function drawVoteCard() {
- const total=voteMaps.reduce((sum,v)=>sum+v.votes,keep.votes);
+function drawCompactCard() {
+ const total=compactMaps.reduce((sum,v)=>sum+v.votes,keep.votes);
  function stats(id,v) {
   text(id+'_votes',v.votes);
   text(id+'_percent',(total?Math.round(v.votes*100/total):0)+'%');
  }
- stats('sw_keep',keep); drawVoteClock();
- text('sw_page',(voteIndex+1)+' / '+votePages);
- for(const [id,off] of [['sw_prev',voteIndex===0],['sw_next',voteIndex===votePages-1]]) {
+ if(voteMode) { stats('sw_keep',keep); drawVoteClock(); }
+ text('sw_page',(compactIndex+1)+' / '+compactPages);
+ for(const [id,off] of [['sw_prev',compactIndex===0],['sw_next',compactIndex===compactPages-1]]) {
   $(id).disabled=off; $(id).classList.toggle('disabled',off);
  }
  for(let i=0;i<5;i++) {
-  const id='sw_item'+i, row=$(id), v=voteMaps[voteIndex*5+i];
+  const id='sw_item'+i, row=$(id), v=compactMaps[compactIndex*5+i];
   row.classList.toggle('hidden',!v); row.disabled=!v;
   if(!v) continue;
-  for(const suffix of ['thumbnail','vote_meta','vote_stat']) $(id+'_'+suffix).classList.remove('hidden');
+  $(id+'_vote_stat').classList.toggle('hidden',prefixMode);
+  for(const suffix of ['thumbnail','vote_meta']) $(id+'_'+suffix).classList.remove('hidden');
   $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.id]||'');
-  text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); stats(id,v);
+  text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); if(voteMode) stats(id,v);
   for(const [suffix,tier,label] of [['ckz_badge',v.ckz,'CKZ NUB '],['vnl_badge',v.vnl,'VNL NUB ']]) {
    const badge=$(id+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
   }
-  row.onclick=()=>castPreviewVote(v);
+  row.onclick=()=>selectCompactMap(v);
  }
 }
-function closeVote() {
+function closeCompact() {
  clearInterval(voteInterval);
  $('sw_root').classList.remove('vote-active');
  $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
 }
-function castPreviewVote(choice) {
+function selectCompactMap(choice) {
  if(!$('sw_root').classList.contains('vote-active')) return;
- closeVote(); toast((english?'You voted for ':'已投票给 ')+choice.name);
+ closeCompact();
+ const message=prefixMode?(english?'Reserved ':'已预定 '):(english?'You voted for ':'已投票给 ');
+ toast(message+choice.name);
 }
-if(voteMode) {
+if(compactMode) {
  document.addEventListener('click',event=>{
   if(event.target.closest('.menu-box') && !$('sw_root').classList.contains('vote-active')) event.stopPropagation();
  },true);
@@ -267,13 +281,17 @@ $('sw_back').onclick=()=>{stack.pop();render();};
 $('sw_close').onclick=()=>{$('sw_root').classList.add('hidden');$('reopen').style.display='block';};
 $('reopen').onclick=()=>{$('reopen').style.display='none';home();};
 function resize(){
- if(voteMode) {
+ if(compactMode) {
   const scale=innerHeight/1080;
   $('stage').style.width=(innerWidth/scale)+'px';
   $('stage').style.transform='scale('+scale+')'; return;
  }
  const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
 window.addEventListener('resize',resize);home();resize();
+if(prefixMode) {
+ document.querySelector('.preview-note').textContent='!yd '+prefix+(english?' · Sample data · Hold E and click to reserve':' · 示例数据 · 按住 E 并点击地图预定');
+ text('reopen',english?'Reopen !yd':'重新打开 !yd');
+}
 '''
 script += "\nif(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }\n"
 script += "\nif(voteMode) { document.querySelector('.preview-note').textContent=english?'RTV preview · Sample data · Hold E and click to vote':'RTV 选票预览 · 示例数据 · 按住 E 并点击选项投票'; text('reopen',english?'Reopen !rtv':'重新打开 !rtv'); }\n"

@@ -11,15 +11,16 @@ internal sealed class HudMenuFrame(IMenuDefinition menu)
     public int PageCount { get; private set; } = 1;
     public IMenuOptionDefinition[] PageItems { get; private set; } = [];
     public IMenuOptionDefinition? KeepOption { get; private set; }
-    public bool VoteKeyDown { get; set; }
-    public bool WantsInput => Menu.Layout != MenuLayout.MapVote || VoteKeyDown;
+    public bool UseKeyDown { get; set; }
+    public bool IsCompactMapMenu => Menu.Layout is MenuLayout.MapVote or MenuLayout.MapPrefixPicker;
+    public bool WantsInput => !IsCompactMapMenu || UseKeyDown;
 
     // Live tallies replace the definition every second, even while the player is clicking.
     public bool RestoreFrom(HudMenuFrame previous)
     {
         if (previous.Menu.Id != Menu.Id || previous.Menu.Layout != Menu.Layout) return false;
         Page = previous.Page;
-        VoteKeyDown = previous.VoteKeyDown;
+        UseKeyDown = previous.UseKeyDown;
         return true;
     }
 

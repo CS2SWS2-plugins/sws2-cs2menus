@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Show `!yd` name-prefix results on the left with five maps per page. Hold E and click to reserve. Exact names and IDs still reserve directly.
+
 ### Live RTV ballot HUD
 
 - Add a dedicated `MapVote` layout: compact dark rounded card with an eyebrow, title, countdown pill, rounded translucent rows, packaged thumbnails, colored CKZ NUB and VNL NUB tier badges, large live vote totals and percentages. `!yd` and administrator menus keep their existing layouts.

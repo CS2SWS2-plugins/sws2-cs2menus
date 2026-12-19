@@ -45,6 +45,8 @@
   "cs2menus.hud.no_image": "暂无图片",
   "cs2menus.hud.map_tier": "{0} 等级 {1}",
   "cs2menus.hud.tier_unknown": "{0} 等级未知",
+  "cs2menus.hud.reserve.eyebrow": "地图预定",
+  "cs2menus.hud.reserve.footer": "按住并点击地图预定",
   "cs2menus.hud.vote.eyebrow": "地图投票",
   "cs2menus.hud.vote.footer": "按住并点击选项投票",
   "cs2menus.hud.vote.tier": "{0} T{1}",

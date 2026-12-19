@@ -24,7 +24,7 @@ var menu = new MenuDefinition { Id = "ballot", Title = "Vote", Layout = voteLayo
 var frame = new HudMenuFrame(menu);
 frame.Populate([keep, .. maps]);
 Check(!frame.WantsInput && frame.ResolveButton("sw_item0") is null && frame.ResolveButton("sw_keep") is null, "Ballot is passive until E");
-frame.VoteKeyDown = true;
+frame.UseKeyDown = true;
 Check(frame.WantsInput && frame.PageCount == 2 && frame.ResolveButton("sw_item4") == maps[4]
     && frame.ResolveButton("sw_keep") == keep, "Five maps plus a pinned keep option");
 frame.Page = 1;
@@ -33,7 +33,7 @@ Check(refreshed.RestoreFrom(frame) && refreshed.WantsInput, "Ticker preserves he
 refreshed.Populate([keep, .. maps]);
 Check(refreshed.Page == 1 && refreshed.ResolveButton("sw_item0") == maps[5]
     && refreshed.ResolveButton("sw_item1") is null && refreshed.ResolveButton("sw_keep") == keep, "Partial page has no stale items");
-refreshed.VoteKeyDown = false;
+refreshed.UseKeyDown = false;
 Check(!refreshed.WantsInput && refreshed.ResolveButton("sw_keep") is null, "Release rejects late clicks");
 var next = new HudMenuFrame(new MenuDefinition { Id = "next", Title = "Vote", Layout = voteLayout, PageSize = 5 });
 Check(!next.RestoreFrom(frame) && !next.WantsInput && next.Page == 0, "New ballots do not inherit input or page");
@@ -42,6 +42,19 @@ Check(next.PageCount == 1, "Keep does not create an extra page");
 var picker = new HudMenuFrame(new MenuDefinition { Id = "picker", Title = "Reserve", Layout = MenuLayout.MapPicker, PageSize = 5 });
 picker.Populate([.. maps]);
 Check(picker.WantsInput && picker.PageItems.Length == 4 && picker.ResolveButton("sw_keep") is null, "Map picker still captures immediately with four slots");
+var search = new HudMenuFrame(new MenuDefinition { Id = "search", Title = "kz_a", Layout = MenuLayout.MapPrefixPicker, PageSize = 5 });
+search.Populate([.. maps]);
+Check(search.IsCompactMapMenu && !search.WantsInput && search.PageCount == 2 && search.PageItems.Length == 5,
+    "Prefix picker starts passive with five matches per page");
+search.UseKeyDown = true;
+Check(search.ResolveButton("sw_keep") is null && search.ResolveButton("sw_item4") == maps[4],
+    "Prefix picker only selects maps while E is held");
+search.Page = 1;
+search.Populate([.. maps]);
+Check(search.ResolveButton("sw_item0") == maps[5] && search.ResolveButton("sw_item1") is null,
+    "The last prefix match is selectable on page two without stale rows");
+search.UseKeyDown = false;
+Check(search.ResolveButton("sw_item0") is null, "Releasing E prevents an accidental reservation");
 using var proxy = new MenuServiceProxy(legacy);
 Check(proxy.IsAvailable && !proxy.IsCustomHudAvailable && !proxy.UsesHud, "Classic fallback cannot satisfy a HUD-only consumer");
 var services = new ServiceCollection();
