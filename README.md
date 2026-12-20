@@ -51,6 +51,7 @@
       "HudLayoutPath": "panorama/layout/custom_game/sws2cs2menus/menu.vxml_c",
       "HudLayoutWorkshopId": "",
       "AutoMountHudAddon": true,
+      "WorkshopPreviewFallback": true,
       "Colors": {
         "Title": "#70E0C4",
         "Comment": "#91A8B5",
@@ -72,6 +73,7 @@
 | `Menu.HudLayoutWorkshopId` | 自己发布的 **HUD addon** 数字 ID；为空时读取包内 `resources/hud-addon.json` |
 | `Menu.HudLayoutPath` | 编译布局路径，通常保持模板默认值 |
 | `Menu.AutoMountHudAddon` | 默认 `true`，通过 MAM 自动注册；本地手动挂载测试可设 `false` |
+| `Menu.WorkshopPreviewFallback` | 默认 `true`，挂载新版 HUD 后，仅为缺少包内截图的工坊地图请求 Steam 预览 |
 | `Menu.DefaultPageSize` | 普通菜单每页 1–5 项，地图选择布局每页最多 4 张 |
 | `Menu.PlaySound` / `ShowBack` / `ShowClose` / `CloseOnSelect` | 菜单默认交互行为，消费者可覆盖 |
 | `Menu.Colors` / `DefaultComment` | 公共颜色与说明文字默认值 |
@@ -99,18 +101,22 @@ HUD ID 与 mapmanager 中的地图工坊 ID 不同；本插件不会从地图标
 | `!admin` | 左侧玩家/地图/封禁/服务器管理分类，右侧列表与确认 | admin 校验权限并执行动作，地图操作交给 mapmanager |
 | `!yd` | 四张地图一页，截图、四类评分；选择后关闭 | rockthevote 记录预定 |
 | 管理员 `!map kz_a` | 左侧 `MapChangePicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 点击立即强制换图 | admin 在选择时复查权限，由 mapmanager 接管换图 |
-| `!yd kz_a` 等名称前缀 | 左侧 `MapPrefixPicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 并点击地图预定 | rockthevote 根据名称开头筛选，选择后记录预定 |
+| `!yd kz_a` 等名称片段 | 左侧 `MapPrefixPicker` 每页五张地图，显示缩略图、CKZ NUB 和 VNL NUB。按住 E 并点击地图预定 | rockthevote 按名称包含关系筛选，选择后记录预定 |
 | 无预定 `!rtv` 达到门槛 | 左侧半透明 `MapVote` 面板每页最多五张地图，显示倒计时、CKZ NUB 与 VNL NUB 彩色等级、票数和百分比。每页下方固定「保持当前地图」。按住 E 并点击投票，松开 E 恢复视角。提交后关闭本人面板 | rockthevote 统计多数/平票随机并推送实时数据，mapmanager 换图 |
 
-每位玩家使用独立面板和导航状态，普通菜单打开期间捕获输入，投票和前缀搜索面板仅在按住 E 时捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。`MapVote` 只供无预定的 RTV 选票使用，无参数 `!yd` 与 `!admin` 管理菜单保持原布局；它需要菜单插件与重新编译的 HUD addon 同时更新。
+每位玩家使用独立面板和导航状态，普通菜单打开期间捕获输入，投票和名称搜索面板仅在按住 E 时捕获输入。新根菜单会替换该玩家当前菜单，多个插件不会同时堆叠两个根面板；投票期间关闭或被替换后，未选图玩家可用 `!rtv` 重开。`MapVote` 只供无预定的 RTV 选票使用，无参数 `!yd` 与 `!admin` 管理菜单保持原布局；它需要菜单插件与重新编译的 HUD addon 同时更新。
 
 取消/暂停 RTV、统计票数、管理员资格均由业务插件负责；menus 本身不维护地图顺序、预定或封禁。
 
 ## 地图截图与四类评分
 
-地图 HUD 使用稳定地图 ID 对应的本地截图。admin 与无参数 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；前缀搜索和 RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。
+地图 HUD 优先使用稳定地图 ID 对应的包内截图。admin 与无参数 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；名称搜索和 RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。
 
-评分来自 mapmanager，改配置后重开菜单即可。截图是 addon 内 CSS 背景，运行时 Steam 预览 URL 不会自动替换它。更换地图目录后，可在本仓库运行：
+**在线补图**适用于 `!map`、`!yd`、`!rtv` 和管理面板。服务器在已挂载的 HUD 资源中找不到截图时，先使用菜单通过 `.Image(url)` 提供的 Steam 封面地址，缺少地址时按地图工坊 ID 查询。CS2 自定义 HUD 无法直接把网址设为背景。服务器将封面转换为 128×72 的预览。画面分成六个横向区域，每区通过色层叠加最多显示 12 种颜色，客户端使用支持四分块字符的等宽字体显示。紧凑菜单宽度调整到 448 像素，以便在放大图片时保留原来的文字空间。等待、请求失败或没有工坊 ID 时保留原有占位。建议常用地图继续打包高清截图。
+
+升级已有工坊项目时，保留原来的截图和 `map_thumbnails.css`，仅合并新版 `menu.xml` 与 `workshop_previews_v3.css`，编译并更新原有工坊条目。用 `sw_hudstatus` 确认 `previewLayoutReady=True`。详见[升级与验证](workshop/README.md#在线补图)。仅挂载旧版 `workshop_previews.css` 或 `workshop_previews_v2.css` 时，插件会跳过在线补图，继续显示包内截图。
+
+评分来自 mapmanager，改配置后重开菜单即可。要批量制作高清截图，可在本仓库运行
 
 ```sh
 python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc
@@ -118,7 +124,7 @@ python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc 
 python3 tools/build_hud_preview.py
 ```
 
-离线图片映射、缓存处理和编译步骤见 [截图说明](workshop/README.md#map-reservation-pictures)。随后重新编译 XML、两个 CSS 文件及图片，更新同一个 HUD addon，客户端重连。仅改评分/显示名称无需重做截图，稳定 ID 改变时需更新图片映射。
+离线图片映射、缓存处理和编译步骤见 [截图说明](workshop/README.md#map-reservation-pictures)。随后重新编译 XML、三个 CSS 文件及图片，更新同一个 HUD addon，客户端重连。仅改评分/显示名称无需重做截图，稳定 ID 改变时需更新图片映射。
 
 浏览器可打开 [管理面板预览](preview/index.html)、[预定面板预览](preview/reservation.html) 、[预定搜索预览](preview/index.html?menu=prefix&prefix=kz_a)、[强制换图预览](preview/index.html?menu=map&prefix=kz_a) 和 [RTV 选票预览](preview/rtv-vote.html)。它们使用样例数据，不连接服务器，也不能验证原生字体、输入捕获或 Panorama 编译；RTV 预览中按住 E 可点击地图、保持当前地图、翻页或关闭。单独长按不会投票。打开 `preview/rtv-vote.html?lang=en` 可查看英文选票。
 

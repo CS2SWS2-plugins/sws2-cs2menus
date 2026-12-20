@@ -9,6 +9,9 @@ def main():
     with zipfile.ZipFile(sys.argv[1]) as package:
         names = set(package.namelist())
         required = ['sws2-cs2menus.dll', 'sws2-cs2menus.deps.json', 'Sws2Cs2Menus.Contracts.dll',
+                    'SixLabors.ImageSharp.dll', 'resources/licenses/ImageSharp.txt',
+                    'workshop-source/panorama/layout/custom_game/sws2cs2menus/menu.xml',
+                    'workshop-source/panorama/styles/custom_game/sws2cs2menus/workshop_previews_v3.css',
                     'resources/exports/Sws2Cs2Menus.Contracts.dll', 'resources/hud-addon.json',
                     'resources/templates/config.template.jsonc', 'resources/translations/en.jsonc',
                     'resources/translations/zh-CN.jsonc', 'resources/translations/zh-TW.jsonc']

@@ -16,7 +16,7 @@ namespace Sws2Cs2Menus.Services;
 /// Renders menus through a player-owned custom_hud_layout entity.
 /// The companion Panorama addon supplies the panel ids and CSS.
 /// </summary>
-internal sealed class HudLayoutMenuService : IMenuBackend
+internal sealed partial class HudLayoutMenuService : IMenuBackend
 {
     private const int ItemSlots = HudMenuFrame.ItemSlots;
     private static readonly string[] TierClasses =
@@ -80,6 +80,10 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         public string? ActiveCategoryId { get; set; }
 
         public string?[] ThumbnailClasses { get; } = new string?[ItemSlots];
+
+        public bool PreviewScheduled { get; set; }
+
+        public PreviewSlot[] Previews { get; } = Enumerable.Range(0, ItemSlots).Select(_ => new PreviewSlot()).ToArray();
     }
 
     private readonly ISwiftlyCore _core;
@@ -95,6 +99,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
     {
         _core = core;
         _logger = core.Logger;
+        _previews = new WorkshopPreviewCache(_logger);
         _config = config;
         _available = true;
 
@@ -286,6 +291,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         _disposed = true;
         _available = false;
+        _previews.Dispose();
 
         _core.Event.OnCustomHudClicked -= OnCustomHudClicked;
         _core.Event.OnClientKeyStateChanged -= OnClientKeyStateChanged;
@@ -405,6 +411,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
             session.Variables.Clear();
             session.Classes.Clear();
             Array.Clear(session.ThumbnailClasses);
+            for (var i = 0; i < ItemSlots; i++) session.Previews[i] = new PreviewSlot();
             session.InputCapture = null;
 
             ResetClassesLocked(session, entity);
@@ -543,6 +550,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                 }
                 session.ThumbnailClasses[i] = thumbnailClass;
             }
+            UpdatePreviewLocked(session, i, mapAppearance, mapAppearance is null ? null : pageItems[i].ImageUrl);
             SetClassLocked(session, panel, "map-row", mapPicker);
             SetClassLocked(session, $"{panel}_thumbnail", "hidden", !(mapPicker || compact));
             SetClassLocked(session, $"{panel}_tiers", "hidden", !mapPicker);

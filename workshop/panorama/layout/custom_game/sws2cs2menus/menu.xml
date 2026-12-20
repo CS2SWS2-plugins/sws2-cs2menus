@@ -2,6 +2,7 @@
   <styles>
     <include src="file://{resources}/styles/custom_game/sws2cs2menus/menu.css" />
     <include src="file://{resources}/styles/custom_game/sws2cs2menus/map_thumbnails.css" />
+    <include src="file://{resources}/styles/custom_game/sws2cs2menus/workshop_previews_v3.css" />
   </styles>
   <Panel class="root" hittest="false">
     <Panel id="sw_root" hittest="false">
@@ -59,6 +60,212 @@
               <Button id="sw_item0" class="item">
                 <Panel id="sw_item0_thumbnail" class="map-thumbnail hidden" hittest="false">
                   <Label id="sw_item0_no_image" class="no-image" text="{s:sw_item0_no_image}" hittest="false" />
+                  <Panel id="sw_item0_preview" class="sw-preview" hittest="false">
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p0" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p0_0" text="{s:sw_item0_p0_0}" hittest="false" />
+                        <Label id="sw_item0_p0_1" text="{s:sw_item0_p0_1}" hittest="false" />
+                        <Label id="sw_item0_p0_2" text="{s:sw_item0_p0_2}" hittest="false" />
+                        <Label id="sw_item0_p0_3" text="{s:sw_item0_p0_3}" hittest="false" />
+                        <Label id="sw_item0_p0_4" text="{s:sw_item0_p0_4}" hittest="false" />
+                        <Label id="sw_item0_p0_5" text="{s:sw_item0_p0_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p1" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p1_0" text="{s:sw_item0_p1_0}" hittest="false" />
+                        <Label id="sw_item0_p1_1" text="{s:sw_item0_p1_1}" hittest="false" />
+                        <Label id="sw_item0_p1_2" text="{s:sw_item0_p1_2}" hittest="false" />
+                        <Label id="sw_item0_p1_3" text="{s:sw_item0_p1_3}" hittest="false" />
+                        <Label id="sw_item0_p1_4" text="{s:sw_item0_p1_4}" hittest="false" />
+                        <Label id="sw_item0_p1_5" text="{s:sw_item0_p1_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p2" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p2_0" text="{s:sw_item0_p2_0}" hittest="false" />
+                        <Label id="sw_item0_p2_1" text="{s:sw_item0_p2_1}" hittest="false" />
+                        <Label id="sw_item0_p2_2" text="{s:sw_item0_p2_2}" hittest="false" />
+                        <Label id="sw_item0_p2_3" text="{s:sw_item0_p2_3}" hittest="false" />
+                        <Label id="sw_item0_p2_4" text="{s:sw_item0_p2_4}" hittest="false" />
+                        <Label id="sw_item0_p2_5" text="{s:sw_item0_p2_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p3" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p3_0" text="{s:sw_item0_p3_0}" hittest="false" />
+                        <Label id="sw_item0_p3_1" text="{s:sw_item0_p3_1}" hittest="false" />
+                        <Label id="sw_item0_p3_2" text="{s:sw_item0_p3_2}" hittest="false" />
+                        <Label id="sw_item0_p3_3" text="{s:sw_item0_p3_3}" hittest="false" />
+                        <Label id="sw_item0_p3_4" text="{s:sw_item0_p3_4}" hittest="false" />
+                        <Label id="sw_item0_p3_5" text="{s:sw_item0_p3_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p4" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p4_0" text="{s:sw_item0_p4_0}" hittest="false" />
+                        <Label id="sw_item0_p4_1" text="{s:sw_item0_p4_1}" hittest="false" />
+                        <Label id="sw_item0_p4_2" text="{s:sw_item0_p4_2}" hittest="false" />
+                        <Label id="sw_item0_p4_3" text="{s:sw_item0_p4_3}" hittest="false" />
+                        <Label id="sw_item0_p4_4" text="{s:sw_item0_p4_4}" hittest="false" />
+                        <Label id="sw_item0_p4_5" text="{s:sw_item0_p4_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p5" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p5_0" text="{s:sw_item0_p5_0}" hittest="false" />
+                        <Label id="sw_item0_p5_1" text="{s:sw_item0_p5_1}" hittest="false" />
+                        <Label id="sw_item0_p5_2" text="{s:sw_item0_p5_2}" hittest="false" />
+                        <Label id="sw_item0_p5_3" text="{s:sw_item0_p5_3}" hittest="false" />
+                        <Label id="sw_item0_p5_4" text="{s:sw_item0_p5_4}" hittest="false" />
+                        <Label id="sw_item0_p5_5" text="{s:sw_item0_p5_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p6" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p6_0" text="{s:sw_item0_p6_0}" hittest="false" />
+                        <Label id="sw_item0_p6_1" text="{s:sw_item0_p6_1}" hittest="false" />
+                        <Label id="sw_item0_p6_2" text="{s:sw_item0_p6_2}" hittest="false" />
+                        <Label id="sw_item0_p6_3" text="{s:sw_item0_p6_3}" hittest="false" />
+                        <Label id="sw_item0_p6_4" text="{s:sw_item0_p6_4}" hittest="false" />
+                        <Label id="sw_item0_p6_5" text="{s:sw_item0_p6_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p7" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p7_0" text="{s:sw_item0_p7_0}" hittest="false" />
+                        <Label id="sw_item0_p7_1" text="{s:sw_item0_p7_1}" hittest="false" />
+                        <Label id="sw_item0_p7_2" text="{s:sw_item0_p7_2}" hittest="false" />
+                        <Label id="sw_item0_p7_3" text="{s:sw_item0_p7_3}" hittest="false" />
+                        <Label id="sw_item0_p7_4" text="{s:sw_item0_p7_4}" hittest="false" />
+                        <Label id="sw_item0_p7_5" text="{s:sw_item0_p7_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p8" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p8_0" text="{s:sw_item0_p8_0}" hittest="false" />
+                        <Label id="sw_item0_p8_1" text="{s:sw_item0_p8_1}" hittest="false" />
+                        <Label id="sw_item0_p8_2" text="{s:sw_item0_p8_2}" hittest="false" />
+                        <Label id="sw_item0_p8_3" text="{s:sw_item0_p8_3}" hittest="false" />
+                        <Label id="sw_item0_p8_4" text="{s:sw_item0_p8_4}" hittest="false" />
+                        <Label id="sw_item0_p8_5" text="{s:sw_item0_p8_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p9" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p9_0" text="{s:sw_item0_p9_0}" hittest="false" />
+                        <Label id="sw_item0_p9_1" text="{s:sw_item0_p9_1}" hittest="false" />
+                        <Label id="sw_item0_p9_2" text="{s:sw_item0_p9_2}" hittest="false" />
+                        <Label id="sw_item0_p9_3" text="{s:sw_item0_p9_3}" hittest="false" />
+                        <Label id="sw_item0_p9_4" text="{s:sw_item0_p9_4}" hittest="false" />
+                        <Label id="sw_item0_p9_5" text="{s:sw_item0_p9_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p10" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p10_0" text="{s:sw_item0_p10_0}" hittest="false" />
+                        <Label id="sw_item0_p10_1" text="{s:sw_item0_p10_1}" hittest="false" />
+                        <Label id="sw_item0_p10_2" text="{s:sw_item0_p10_2}" hittest="false" />
+                        <Label id="sw_item0_p10_3" text="{s:sw_item0_p10_3}" hittest="false" />
+                        <Label id="sw_item0_p10_4" text="{s:sw_item0_p10_4}" hittest="false" />
+                        <Label id="sw_item0_p10_5" text="{s:sw_item0_p10_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p11" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p11_0" text="{s:sw_item0_p11_0}" hittest="false" />
+                        <Label id="sw_item0_p11_1" text="{s:sw_item0_p11_1}" hittest="false" />
+                        <Label id="sw_item0_p11_2" text="{s:sw_item0_p11_2}" hittest="false" />
+                        <Label id="sw_item0_p11_3" text="{s:sw_item0_p11_3}" hittest="false" />
+                        <Label id="sw_item0_p11_4" text="{s:sw_item0_p11_4}" hittest="false" />
+                        <Label id="sw_item0_p11_5" text="{s:sw_item0_p11_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p12" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p12_0" text="{s:sw_item0_p12_0}" hittest="false" />
+                        <Label id="sw_item0_p12_1" text="{s:sw_item0_p12_1}" hittest="false" />
+                        <Label id="sw_item0_p12_2" text="{s:sw_item0_p12_2}" hittest="false" />
+                        <Label id="sw_item0_p12_3" text="{s:sw_item0_p12_3}" hittest="false" />
+                        <Label id="sw_item0_p12_4" text="{s:sw_item0_p12_4}" hittest="false" />
+                        <Label id="sw_item0_p12_5" text="{s:sw_item0_p12_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p13" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p13_0" text="{s:sw_item0_p13_0}" hittest="false" />
+                        <Label id="sw_item0_p13_1" text="{s:sw_item0_p13_1}" hittest="false" />
+                        <Label id="sw_item0_p13_2" text="{s:sw_item0_p13_2}" hittest="false" />
+                        <Label id="sw_item0_p13_3" text="{s:sw_item0_p13_3}" hittest="false" />
+                        <Label id="sw_item0_p13_4" text="{s:sw_item0_p13_4}" hittest="false" />
+                        <Label id="sw_item0_p13_5" text="{s:sw_item0_p13_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p14" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p14_0" text="{s:sw_item0_p14_0}" hittest="false" />
+                        <Label id="sw_item0_p14_1" text="{s:sw_item0_p14_1}" hittest="false" />
+                        <Label id="sw_item0_p14_2" text="{s:sw_item0_p14_2}" hittest="false" />
+                        <Label id="sw_item0_p14_3" text="{s:sw_item0_p14_3}" hittest="false" />
+                        <Label id="sw_item0_p14_4" text="{s:sw_item0_p14_4}" hittest="false" />
+                        <Label id="sw_item0_p14_5" text="{s:sw_item0_p14_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p15" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p15_0" text="{s:sw_item0_p15_0}" hittest="false" />
+                        <Label id="sw_item0_p15_1" text="{s:sw_item0_p15_1}" hittest="false" />
+                        <Label id="sw_item0_p15_2" text="{s:sw_item0_p15_2}" hittest="false" />
+                        <Label id="sw_item0_p15_3" text="{s:sw_item0_p15_3}" hittest="false" />
+                        <Label id="sw_item0_p15_4" text="{s:sw_item0_p15_4}" hittest="false" />
+                        <Label id="sw_item0_p15_5" text="{s:sw_item0_p15_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p16" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p16_0" text="{s:sw_item0_p16_0}" hittest="false" />
+                        <Label id="sw_item0_p16_1" text="{s:sw_item0_p16_1}" hittest="false" />
+                        <Label id="sw_item0_p16_2" text="{s:sw_item0_p16_2}" hittest="false" />
+                        <Label id="sw_item0_p16_3" text="{s:sw_item0_p16_3}" hittest="false" />
+                        <Label id="sw_item0_p16_4" text="{s:sw_item0_p16_4}" hittest="false" />
+                        <Label id="sw_item0_p16_5" text="{s:sw_item0_p16_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p17" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p17_0" text="{s:sw_item0_p17_0}" hittest="false" />
+                        <Label id="sw_item0_p17_1" text="{s:sw_item0_p17_1}" hittest="false" />
+                        <Label id="sw_item0_p17_2" text="{s:sw_item0_p17_2}" hittest="false" />
+                        <Label id="sw_item0_p17_3" text="{s:sw_item0_p17_3}" hittest="false" />
+                        <Label id="sw_item0_p17_4" text="{s:sw_item0_p17_4}" hittest="false" />
+                        <Label id="sw_item0_p17_5" text="{s:sw_item0_p17_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p18" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p18_0" text="{s:sw_item0_p18_0}" hittest="false" />
+                        <Label id="sw_item0_p18_1" text="{s:sw_item0_p18_1}" hittest="false" />
+                        <Label id="sw_item0_p18_2" text="{s:sw_item0_p18_2}" hittest="false" />
+                        <Label id="sw_item0_p18_3" text="{s:sw_item0_p18_3}" hittest="false" />
+                        <Label id="sw_item0_p18_4" text="{s:sw_item0_p18_4}" hittest="false" />
+                        <Label id="sw_item0_p18_5" text="{s:sw_item0_p18_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p19" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p19_0" text="{s:sw_item0_p19_0}" hittest="false" />
+                        <Label id="sw_item0_p19_1" text="{s:sw_item0_p19_1}" hittest="false" />
+                        <Label id="sw_item0_p19_2" text="{s:sw_item0_p19_2}" hittest="false" />
+                        <Label id="sw_item0_p19_3" text="{s:sw_item0_p19_3}" hittest="false" />
+                        <Label id="sw_item0_p19_4" text="{s:sw_item0_p19_4}" hittest="false" />
+                        <Label id="sw_item0_p19_5" text="{s:sw_item0_p19_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item0_p20" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p20_0" text="{s:sw_item0_p20_0}" hittest="false" />
+                        <Label id="sw_item0_p20_1" text="{s:sw_item0_p20_1}" hittest="false" />
+                        <Label id="sw_item0_p20_2" text="{s:sw_item0_p20_2}" hittest="false" />
+                        <Label id="sw_item0_p20_3" text="{s:sw_item0_p20_3}" hittest="false" />
+                        <Label id="sw_item0_p20_4" text="{s:sw_item0_p20_4}" hittest="false" />
+                        <Label id="sw_item0_p20_5" text="{s:sw_item0_p20_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p21" class="sw-mask" hittest="false">
+                        <Label id="sw_item0_p21_0" text="{s:sw_item0_p21_0}" hittest="false" />
+                        <Label id="sw_item0_p21_1" text="{s:sw_item0_p21_1}" hittest="false" />
+                        <Label id="sw_item0_p21_2" text="{s:sw_item0_p21_2}" hittest="false" />
+                        <Label id="sw_item0_p21_3" text="{s:sw_item0_p21_3}" hittest="false" />
+                        <Label id="sw_item0_p21_4" text="{s:sw_item0_p21_4}" hittest="false" />
+                        <Label id="sw_item0_p21_5" text="{s:sw_item0_p21_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p22" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item0_p22_0" text="{s:sw_item0_p22_0}" hittest="false" />
+                        <Label id="sw_item0_p22_1" text="{s:sw_item0_p22_1}" hittest="false" />
+                        <Label id="sw_item0_p22_2" text="{s:sw_item0_p22_2}" hittest="false" />
+                        <Label id="sw_item0_p22_3" text="{s:sw_item0_p22_3}" hittest="false" />
+                        <Label id="sw_item0_p22_4" text="{s:sw_item0_p22_4}" hittest="false" />
+                        <Label id="sw_item0_p22_5" text="{s:sw_item0_p22_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item0_p23" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item0_p23_0" text="{s:sw_item0_p23_0}" hittest="false" />
+                        <Label id="sw_item0_p23_1" text="{s:sw_item0_p23_1}" hittest="false" />
+                        <Label id="sw_item0_p23_2" text="{s:sw_item0_p23_2}" hittest="false" />
+                        <Label id="sw_item0_p23_3" text="{s:sw_item0_p23_3}" hittest="false" />
+                        <Label id="sw_item0_p23_4" text="{s:sw_item0_p23_4}" hittest="false" />
+                        <Label id="sw_item0_p23_5" text="{s:sw_item0_p23_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                  </Panel>
                   <Panel id="sw_item0_artwork" class="map-artwork" hittest="false" />
                 </Panel>
                 <Panel class="item-body" hittest="false">
@@ -88,6 +295,212 @@
               <Button id="sw_item1" class="item">
                 <Panel id="sw_item1_thumbnail" class="map-thumbnail hidden" hittest="false">
                   <Label id="sw_item1_no_image" class="no-image" text="{s:sw_item1_no_image}" hittest="false" />
+                  <Panel id="sw_item1_preview" class="sw-preview" hittest="false">
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p0" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p0_0" text="{s:sw_item1_p0_0}" hittest="false" />
+                        <Label id="sw_item1_p0_1" text="{s:sw_item1_p0_1}" hittest="false" />
+                        <Label id="sw_item1_p0_2" text="{s:sw_item1_p0_2}" hittest="false" />
+                        <Label id="sw_item1_p0_3" text="{s:sw_item1_p0_3}" hittest="false" />
+                        <Label id="sw_item1_p0_4" text="{s:sw_item1_p0_4}" hittest="false" />
+                        <Label id="sw_item1_p0_5" text="{s:sw_item1_p0_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p1" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p1_0" text="{s:sw_item1_p1_0}" hittest="false" />
+                        <Label id="sw_item1_p1_1" text="{s:sw_item1_p1_1}" hittest="false" />
+                        <Label id="sw_item1_p1_2" text="{s:sw_item1_p1_2}" hittest="false" />
+                        <Label id="sw_item1_p1_3" text="{s:sw_item1_p1_3}" hittest="false" />
+                        <Label id="sw_item1_p1_4" text="{s:sw_item1_p1_4}" hittest="false" />
+                        <Label id="sw_item1_p1_5" text="{s:sw_item1_p1_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p2" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p2_0" text="{s:sw_item1_p2_0}" hittest="false" />
+                        <Label id="sw_item1_p2_1" text="{s:sw_item1_p2_1}" hittest="false" />
+                        <Label id="sw_item1_p2_2" text="{s:sw_item1_p2_2}" hittest="false" />
+                        <Label id="sw_item1_p2_3" text="{s:sw_item1_p2_3}" hittest="false" />
+                        <Label id="sw_item1_p2_4" text="{s:sw_item1_p2_4}" hittest="false" />
+                        <Label id="sw_item1_p2_5" text="{s:sw_item1_p2_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p3" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p3_0" text="{s:sw_item1_p3_0}" hittest="false" />
+                        <Label id="sw_item1_p3_1" text="{s:sw_item1_p3_1}" hittest="false" />
+                        <Label id="sw_item1_p3_2" text="{s:sw_item1_p3_2}" hittest="false" />
+                        <Label id="sw_item1_p3_3" text="{s:sw_item1_p3_3}" hittest="false" />
+                        <Label id="sw_item1_p3_4" text="{s:sw_item1_p3_4}" hittest="false" />
+                        <Label id="sw_item1_p3_5" text="{s:sw_item1_p3_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p4" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p4_0" text="{s:sw_item1_p4_0}" hittest="false" />
+                        <Label id="sw_item1_p4_1" text="{s:sw_item1_p4_1}" hittest="false" />
+                        <Label id="sw_item1_p4_2" text="{s:sw_item1_p4_2}" hittest="false" />
+                        <Label id="sw_item1_p4_3" text="{s:sw_item1_p4_3}" hittest="false" />
+                        <Label id="sw_item1_p4_4" text="{s:sw_item1_p4_4}" hittest="false" />
+                        <Label id="sw_item1_p4_5" text="{s:sw_item1_p4_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p5" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p5_0" text="{s:sw_item1_p5_0}" hittest="false" />
+                        <Label id="sw_item1_p5_1" text="{s:sw_item1_p5_1}" hittest="false" />
+                        <Label id="sw_item1_p5_2" text="{s:sw_item1_p5_2}" hittest="false" />
+                        <Label id="sw_item1_p5_3" text="{s:sw_item1_p5_3}" hittest="false" />
+                        <Label id="sw_item1_p5_4" text="{s:sw_item1_p5_4}" hittest="false" />
+                        <Label id="sw_item1_p5_5" text="{s:sw_item1_p5_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p6" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p6_0" text="{s:sw_item1_p6_0}" hittest="false" />
+                        <Label id="sw_item1_p6_1" text="{s:sw_item1_p6_1}" hittest="false" />
+                        <Label id="sw_item1_p6_2" text="{s:sw_item1_p6_2}" hittest="false" />
+                        <Label id="sw_item1_p6_3" text="{s:sw_item1_p6_3}" hittest="false" />
+                        <Label id="sw_item1_p6_4" text="{s:sw_item1_p6_4}" hittest="false" />
+                        <Label id="sw_item1_p6_5" text="{s:sw_item1_p6_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p7" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p7_0" text="{s:sw_item1_p7_0}" hittest="false" />
+                        <Label id="sw_item1_p7_1" text="{s:sw_item1_p7_1}" hittest="false" />
+                        <Label id="sw_item1_p7_2" text="{s:sw_item1_p7_2}" hittest="false" />
+                        <Label id="sw_item1_p7_3" text="{s:sw_item1_p7_3}" hittest="false" />
+                        <Label id="sw_item1_p7_4" text="{s:sw_item1_p7_4}" hittest="false" />
+                        <Label id="sw_item1_p7_5" text="{s:sw_item1_p7_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p8" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p8_0" text="{s:sw_item1_p8_0}" hittest="false" />
+                        <Label id="sw_item1_p8_1" text="{s:sw_item1_p8_1}" hittest="false" />
+                        <Label id="sw_item1_p8_2" text="{s:sw_item1_p8_2}" hittest="false" />
+                        <Label id="sw_item1_p8_3" text="{s:sw_item1_p8_3}" hittest="false" />
+                        <Label id="sw_item1_p8_4" text="{s:sw_item1_p8_4}" hittest="false" />
+                        <Label id="sw_item1_p8_5" text="{s:sw_item1_p8_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p9" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p9_0" text="{s:sw_item1_p9_0}" hittest="false" />
+                        <Label id="sw_item1_p9_1" text="{s:sw_item1_p9_1}" hittest="false" />
+                        <Label id="sw_item1_p9_2" text="{s:sw_item1_p9_2}" hittest="false" />
+                        <Label id="sw_item1_p9_3" text="{s:sw_item1_p9_3}" hittest="false" />
+                        <Label id="sw_item1_p9_4" text="{s:sw_item1_p9_4}" hittest="false" />
+                        <Label id="sw_item1_p9_5" text="{s:sw_item1_p9_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p10" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p10_0" text="{s:sw_item1_p10_0}" hittest="false" />
+                        <Label id="sw_item1_p10_1" text="{s:sw_item1_p10_1}" hittest="false" />
+                        <Label id="sw_item1_p10_2" text="{s:sw_item1_p10_2}" hittest="false" />
+                        <Label id="sw_item1_p10_3" text="{s:sw_item1_p10_3}" hittest="false" />
+                        <Label id="sw_item1_p10_4" text="{s:sw_item1_p10_4}" hittest="false" />
+                        <Label id="sw_item1_p10_5" text="{s:sw_item1_p10_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p11" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p11_0" text="{s:sw_item1_p11_0}" hittest="false" />
+                        <Label id="sw_item1_p11_1" text="{s:sw_item1_p11_1}" hittest="false" />
+                        <Label id="sw_item1_p11_2" text="{s:sw_item1_p11_2}" hittest="false" />
+                        <Label id="sw_item1_p11_3" text="{s:sw_item1_p11_3}" hittest="false" />
+                        <Label id="sw_item1_p11_4" text="{s:sw_item1_p11_4}" hittest="false" />
+                        <Label id="sw_item1_p11_5" text="{s:sw_item1_p11_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p12" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p12_0" text="{s:sw_item1_p12_0}" hittest="false" />
+                        <Label id="sw_item1_p12_1" text="{s:sw_item1_p12_1}" hittest="false" />
+                        <Label id="sw_item1_p12_2" text="{s:sw_item1_p12_2}" hittest="false" />
+                        <Label id="sw_item1_p12_3" text="{s:sw_item1_p12_3}" hittest="false" />
+                        <Label id="sw_item1_p12_4" text="{s:sw_item1_p12_4}" hittest="false" />
+                        <Label id="sw_item1_p12_5" text="{s:sw_item1_p12_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p13" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p13_0" text="{s:sw_item1_p13_0}" hittest="false" />
+                        <Label id="sw_item1_p13_1" text="{s:sw_item1_p13_1}" hittest="false" />
+                        <Label id="sw_item1_p13_2" text="{s:sw_item1_p13_2}" hittest="false" />
+                        <Label id="sw_item1_p13_3" text="{s:sw_item1_p13_3}" hittest="false" />
+                        <Label id="sw_item1_p13_4" text="{s:sw_item1_p13_4}" hittest="false" />
+                        <Label id="sw_item1_p13_5" text="{s:sw_item1_p13_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p14" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p14_0" text="{s:sw_item1_p14_0}" hittest="false" />
+                        <Label id="sw_item1_p14_1" text="{s:sw_item1_p14_1}" hittest="false" />
+                        <Label id="sw_item1_p14_2" text="{s:sw_item1_p14_2}" hittest="false" />
+                        <Label id="sw_item1_p14_3" text="{s:sw_item1_p14_3}" hittest="false" />
+                        <Label id="sw_item1_p14_4" text="{s:sw_item1_p14_4}" hittest="false" />
+                        <Label id="sw_item1_p14_5" text="{s:sw_item1_p14_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p15" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p15_0" text="{s:sw_item1_p15_0}" hittest="false" />
+                        <Label id="sw_item1_p15_1" text="{s:sw_item1_p15_1}" hittest="false" />
+                        <Label id="sw_item1_p15_2" text="{s:sw_item1_p15_2}" hittest="false" />
+                        <Label id="sw_item1_p15_3" text="{s:sw_item1_p15_3}" hittest="false" />
+                        <Label id="sw_item1_p15_4" text="{s:sw_item1_p15_4}" hittest="false" />
+                        <Label id="sw_item1_p15_5" text="{s:sw_item1_p15_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p16" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p16_0" text="{s:sw_item1_p16_0}" hittest="false" />
+                        <Label id="sw_item1_p16_1" text="{s:sw_item1_p16_1}" hittest="false" />
+                        <Label id="sw_item1_p16_2" text="{s:sw_item1_p16_2}" hittest="false" />
+                        <Label id="sw_item1_p16_3" text="{s:sw_item1_p16_3}" hittest="false" />
+                        <Label id="sw_item1_p16_4" text="{s:sw_item1_p16_4}" hittest="false" />
+                        <Label id="sw_item1_p16_5" text="{s:sw_item1_p16_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p17" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p17_0" text="{s:sw_item1_p17_0}" hittest="false" />
+                        <Label id="sw_item1_p17_1" text="{s:sw_item1_p17_1}" hittest="false" />
+                        <Label id="sw_item1_p17_2" text="{s:sw_item1_p17_2}" hittest="false" />
+                        <Label id="sw_item1_p17_3" text="{s:sw_item1_p17_3}" hittest="false" />
+                        <Label id="sw_item1_p17_4" text="{s:sw_item1_p17_4}" hittest="false" />
+                        <Label id="sw_item1_p17_5" text="{s:sw_item1_p17_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p18" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p18_0" text="{s:sw_item1_p18_0}" hittest="false" />
+                        <Label id="sw_item1_p18_1" text="{s:sw_item1_p18_1}" hittest="false" />
+                        <Label id="sw_item1_p18_2" text="{s:sw_item1_p18_2}" hittest="false" />
+                        <Label id="sw_item1_p18_3" text="{s:sw_item1_p18_3}" hittest="false" />
+                        <Label id="sw_item1_p18_4" text="{s:sw_item1_p18_4}" hittest="false" />
+                        <Label id="sw_item1_p18_5" text="{s:sw_item1_p18_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p19" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p19_0" text="{s:sw_item1_p19_0}" hittest="false" />
+                        <Label id="sw_item1_p19_1" text="{s:sw_item1_p19_1}" hittest="false" />
+                        <Label id="sw_item1_p19_2" text="{s:sw_item1_p19_2}" hittest="false" />
+                        <Label id="sw_item1_p19_3" text="{s:sw_item1_p19_3}" hittest="false" />
+                        <Label id="sw_item1_p19_4" text="{s:sw_item1_p19_4}" hittest="false" />
+                        <Label id="sw_item1_p19_5" text="{s:sw_item1_p19_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item1_p20" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p20_0" text="{s:sw_item1_p20_0}" hittest="false" />
+                        <Label id="sw_item1_p20_1" text="{s:sw_item1_p20_1}" hittest="false" />
+                        <Label id="sw_item1_p20_2" text="{s:sw_item1_p20_2}" hittest="false" />
+                        <Label id="sw_item1_p20_3" text="{s:sw_item1_p20_3}" hittest="false" />
+                        <Label id="sw_item1_p20_4" text="{s:sw_item1_p20_4}" hittest="false" />
+                        <Label id="sw_item1_p20_5" text="{s:sw_item1_p20_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p21" class="sw-mask" hittest="false">
+                        <Label id="sw_item1_p21_0" text="{s:sw_item1_p21_0}" hittest="false" />
+                        <Label id="sw_item1_p21_1" text="{s:sw_item1_p21_1}" hittest="false" />
+                        <Label id="sw_item1_p21_2" text="{s:sw_item1_p21_2}" hittest="false" />
+                        <Label id="sw_item1_p21_3" text="{s:sw_item1_p21_3}" hittest="false" />
+                        <Label id="sw_item1_p21_4" text="{s:sw_item1_p21_4}" hittest="false" />
+                        <Label id="sw_item1_p21_5" text="{s:sw_item1_p21_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p22" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item1_p22_0" text="{s:sw_item1_p22_0}" hittest="false" />
+                        <Label id="sw_item1_p22_1" text="{s:sw_item1_p22_1}" hittest="false" />
+                        <Label id="sw_item1_p22_2" text="{s:sw_item1_p22_2}" hittest="false" />
+                        <Label id="sw_item1_p22_3" text="{s:sw_item1_p22_3}" hittest="false" />
+                        <Label id="sw_item1_p22_4" text="{s:sw_item1_p22_4}" hittest="false" />
+                        <Label id="sw_item1_p22_5" text="{s:sw_item1_p22_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item1_p23" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item1_p23_0" text="{s:sw_item1_p23_0}" hittest="false" />
+                        <Label id="sw_item1_p23_1" text="{s:sw_item1_p23_1}" hittest="false" />
+                        <Label id="sw_item1_p23_2" text="{s:sw_item1_p23_2}" hittest="false" />
+                        <Label id="sw_item1_p23_3" text="{s:sw_item1_p23_3}" hittest="false" />
+                        <Label id="sw_item1_p23_4" text="{s:sw_item1_p23_4}" hittest="false" />
+                        <Label id="sw_item1_p23_5" text="{s:sw_item1_p23_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                  </Panel>
                   <Panel id="sw_item1_artwork" class="map-artwork" hittest="false" />
                 </Panel>
                 <Panel class="item-body" hittest="false">
@@ -117,6 +530,212 @@
               <Button id="sw_item2" class="item">
                 <Panel id="sw_item2_thumbnail" class="map-thumbnail hidden" hittest="false">
                   <Label id="sw_item2_no_image" class="no-image" text="{s:sw_item2_no_image}" hittest="false" />
+                  <Panel id="sw_item2_preview" class="sw-preview" hittest="false">
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p0" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p0_0" text="{s:sw_item2_p0_0}" hittest="false" />
+                        <Label id="sw_item2_p0_1" text="{s:sw_item2_p0_1}" hittest="false" />
+                        <Label id="sw_item2_p0_2" text="{s:sw_item2_p0_2}" hittest="false" />
+                        <Label id="sw_item2_p0_3" text="{s:sw_item2_p0_3}" hittest="false" />
+                        <Label id="sw_item2_p0_4" text="{s:sw_item2_p0_4}" hittest="false" />
+                        <Label id="sw_item2_p0_5" text="{s:sw_item2_p0_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p1" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p1_0" text="{s:sw_item2_p1_0}" hittest="false" />
+                        <Label id="sw_item2_p1_1" text="{s:sw_item2_p1_1}" hittest="false" />
+                        <Label id="sw_item2_p1_2" text="{s:sw_item2_p1_2}" hittest="false" />
+                        <Label id="sw_item2_p1_3" text="{s:sw_item2_p1_3}" hittest="false" />
+                        <Label id="sw_item2_p1_4" text="{s:sw_item2_p1_4}" hittest="false" />
+                        <Label id="sw_item2_p1_5" text="{s:sw_item2_p1_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p2" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p2_0" text="{s:sw_item2_p2_0}" hittest="false" />
+                        <Label id="sw_item2_p2_1" text="{s:sw_item2_p2_1}" hittest="false" />
+                        <Label id="sw_item2_p2_2" text="{s:sw_item2_p2_2}" hittest="false" />
+                        <Label id="sw_item2_p2_3" text="{s:sw_item2_p2_3}" hittest="false" />
+                        <Label id="sw_item2_p2_4" text="{s:sw_item2_p2_4}" hittest="false" />
+                        <Label id="sw_item2_p2_5" text="{s:sw_item2_p2_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p3" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p3_0" text="{s:sw_item2_p3_0}" hittest="false" />
+                        <Label id="sw_item2_p3_1" text="{s:sw_item2_p3_1}" hittest="false" />
+                        <Label id="sw_item2_p3_2" text="{s:sw_item2_p3_2}" hittest="false" />
+                        <Label id="sw_item2_p3_3" text="{s:sw_item2_p3_3}" hittest="false" />
+                        <Label id="sw_item2_p3_4" text="{s:sw_item2_p3_4}" hittest="false" />
+                        <Label id="sw_item2_p3_5" text="{s:sw_item2_p3_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p4" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p4_0" text="{s:sw_item2_p4_0}" hittest="false" />
+                        <Label id="sw_item2_p4_1" text="{s:sw_item2_p4_1}" hittest="false" />
+                        <Label id="sw_item2_p4_2" text="{s:sw_item2_p4_2}" hittest="false" />
+                        <Label id="sw_item2_p4_3" text="{s:sw_item2_p4_3}" hittest="false" />
+                        <Label id="sw_item2_p4_4" text="{s:sw_item2_p4_4}" hittest="false" />
+                        <Label id="sw_item2_p4_5" text="{s:sw_item2_p4_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p5" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p5_0" text="{s:sw_item2_p5_0}" hittest="false" />
+                        <Label id="sw_item2_p5_1" text="{s:sw_item2_p5_1}" hittest="false" />
+                        <Label id="sw_item2_p5_2" text="{s:sw_item2_p5_2}" hittest="false" />
+                        <Label id="sw_item2_p5_3" text="{s:sw_item2_p5_3}" hittest="false" />
+                        <Label id="sw_item2_p5_4" text="{s:sw_item2_p5_4}" hittest="false" />
+                        <Label id="sw_item2_p5_5" text="{s:sw_item2_p5_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p6" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p6_0" text="{s:sw_item2_p6_0}" hittest="false" />
+                        <Label id="sw_item2_p6_1" text="{s:sw_item2_p6_1}" hittest="false" />
+                        <Label id="sw_item2_p6_2" text="{s:sw_item2_p6_2}" hittest="false" />
+                        <Label id="sw_item2_p6_3" text="{s:sw_item2_p6_3}" hittest="false" />
+                        <Label id="sw_item2_p6_4" text="{s:sw_item2_p6_4}" hittest="false" />
+                        <Label id="sw_item2_p6_5" text="{s:sw_item2_p6_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p7" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p7_0" text="{s:sw_item2_p7_0}" hittest="false" />
+                        <Label id="sw_item2_p7_1" text="{s:sw_item2_p7_1}" hittest="false" />
+                        <Label id="sw_item2_p7_2" text="{s:sw_item2_p7_2}" hittest="false" />
+                        <Label id="sw_item2_p7_3" text="{s:sw_item2_p7_3}" hittest="false" />
+                        <Label id="sw_item2_p7_4" text="{s:sw_item2_p7_4}" hittest="false" />
+                        <Label id="sw_item2_p7_5" text="{s:sw_item2_p7_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p8" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p8_0" text="{s:sw_item2_p8_0}" hittest="false" />
+                        <Label id="sw_item2_p8_1" text="{s:sw_item2_p8_1}" hittest="false" />
+                        <Label id="sw_item2_p8_2" text="{s:sw_item2_p8_2}" hittest="false" />
+                        <Label id="sw_item2_p8_3" text="{s:sw_item2_p8_3}" hittest="false" />
+                        <Label id="sw_item2_p8_4" text="{s:sw_item2_p8_4}" hittest="false" />
+                        <Label id="sw_item2_p8_5" text="{s:sw_item2_p8_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p9" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p9_0" text="{s:sw_item2_p9_0}" hittest="false" />
+                        <Label id="sw_item2_p9_1" text="{s:sw_item2_p9_1}" hittest="false" />
+                        <Label id="sw_item2_p9_2" text="{s:sw_item2_p9_2}" hittest="false" />
+                        <Label id="sw_item2_p9_3" text="{s:sw_item2_p9_3}" hittest="false" />
+                        <Label id="sw_item2_p9_4" text="{s:sw_item2_p9_4}" hittest="false" />
+                        <Label id="sw_item2_p9_5" text="{s:sw_item2_p9_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p10" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p10_0" text="{s:sw_item2_p10_0}" hittest="false" />
+                        <Label id="sw_item2_p10_1" text="{s:sw_item2_p10_1}" hittest="false" />
+                        <Label id="sw_item2_p10_2" text="{s:sw_item2_p10_2}" hittest="false" />
+                        <Label id="sw_item2_p10_3" text="{s:sw_item2_p10_3}" hittest="false" />
+                        <Label id="sw_item2_p10_4" text="{s:sw_item2_p10_4}" hittest="false" />
+                        <Label id="sw_item2_p10_5" text="{s:sw_item2_p10_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p11" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p11_0" text="{s:sw_item2_p11_0}" hittest="false" />
+                        <Label id="sw_item2_p11_1" text="{s:sw_item2_p11_1}" hittest="false" />
+                        <Label id="sw_item2_p11_2" text="{s:sw_item2_p11_2}" hittest="false" />
+                        <Label id="sw_item2_p11_3" text="{s:sw_item2_p11_3}" hittest="false" />
+                        <Label id="sw_item2_p11_4" text="{s:sw_item2_p11_4}" hittest="false" />
+                        <Label id="sw_item2_p11_5" text="{s:sw_item2_p11_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p12" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p12_0" text="{s:sw_item2_p12_0}" hittest="false" />
+                        <Label id="sw_item2_p12_1" text="{s:sw_item2_p12_1}" hittest="false" />
+                        <Label id="sw_item2_p12_2" text="{s:sw_item2_p12_2}" hittest="false" />
+                        <Label id="sw_item2_p12_3" text="{s:sw_item2_p12_3}" hittest="false" />
+                        <Label id="sw_item2_p12_4" text="{s:sw_item2_p12_4}" hittest="false" />
+                        <Label id="sw_item2_p12_5" text="{s:sw_item2_p12_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p13" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p13_0" text="{s:sw_item2_p13_0}" hittest="false" />
+                        <Label id="sw_item2_p13_1" text="{s:sw_item2_p13_1}" hittest="false" />
+                        <Label id="sw_item2_p13_2" text="{s:sw_item2_p13_2}" hittest="false" />
+                        <Label id="sw_item2_p13_3" text="{s:sw_item2_p13_3}" hittest="false" />
+                        <Label id="sw_item2_p13_4" text="{s:sw_item2_p13_4}" hittest="false" />
+                        <Label id="sw_item2_p13_5" text="{s:sw_item2_p13_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p14" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p14_0" text="{s:sw_item2_p14_0}" hittest="false" />
+                        <Label id="sw_item2_p14_1" text="{s:sw_item2_p14_1}" hittest="false" />
+                        <Label id="sw_item2_p14_2" text="{s:sw_item2_p14_2}" hittest="false" />
+                        <Label id="sw_item2_p14_3" text="{s:sw_item2_p14_3}" hittest="false" />
+                        <Label id="sw_item2_p14_4" text="{s:sw_item2_p14_4}" hittest="false" />
+                        <Label id="sw_item2_p14_5" text="{s:sw_item2_p14_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p15" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p15_0" text="{s:sw_item2_p15_0}" hittest="false" />
+                        <Label id="sw_item2_p15_1" text="{s:sw_item2_p15_1}" hittest="false" />
+                        <Label id="sw_item2_p15_2" text="{s:sw_item2_p15_2}" hittest="false" />
+                        <Label id="sw_item2_p15_3" text="{s:sw_item2_p15_3}" hittest="false" />
+                        <Label id="sw_item2_p15_4" text="{s:sw_item2_p15_4}" hittest="false" />
+                        <Label id="sw_item2_p15_5" text="{s:sw_item2_p15_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p16" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p16_0" text="{s:sw_item2_p16_0}" hittest="false" />
+                        <Label id="sw_item2_p16_1" text="{s:sw_item2_p16_1}" hittest="false" />
+                        <Label id="sw_item2_p16_2" text="{s:sw_item2_p16_2}" hittest="false" />
+                        <Label id="sw_item2_p16_3" text="{s:sw_item2_p16_3}" hittest="false" />
+                        <Label id="sw_item2_p16_4" text="{s:sw_item2_p16_4}" hittest="false" />
+                        <Label id="sw_item2_p16_5" text="{s:sw_item2_p16_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p17" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p17_0" text="{s:sw_item2_p17_0}" hittest="false" />
+                        <Label id="sw_item2_p17_1" text="{s:sw_item2_p17_1}" hittest="false" />
+                        <Label id="sw_item2_p17_2" text="{s:sw_item2_p17_2}" hittest="false" />
+                        <Label id="sw_item2_p17_3" text="{s:sw_item2_p17_3}" hittest="false" />
+                        <Label id="sw_item2_p17_4" text="{s:sw_item2_p17_4}" hittest="false" />
+                        <Label id="sw_item2_p17_5" text="{s:sw_item2_p17_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p18" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p18_0" text="{s:sw_item2_p18_0}" hittest="false" />
+                        <Label id="sw_item2_p18_1" text="{s:sw_item2_p18_1}" hittest="false" />
+                        <Label id="sw_item2_p18_2" text="{s:sw_item2_p18_2}" hittest="false" />
+                        <Label id="sw_item2_p18_3" text="{s:sw_item2_p18_3}" hittest="false" />
+                        <Label id="sw_item2_p18_4" text="{s:sw_item2_p18_4}" hittest="false" />
+                        <Label id="sw_item2_p18_5" text="{s:sw_item2_p18_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p19" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p19_0" text="{s:sw_item2_p19_0}" hittest="false" />
+                        <Label id="sw_item2_p19_1" text="{s:sw_item2_p19_1}" hittest="false" />
+                        <Label id="sw_item2_p19_2" text="{s:sw_item2_p19_2}" hittest="false" />
+                        <Label id="sw_item2_p19_3" text="{s:sw_item2_p19_3}" hittest="false" />
+                        <Label id="sw_item2_p19_4" text="{s:sw_item2_p19_4}" hittest="false" />
+                        <Label id="sw_item2_p19_5" text="{s:sw_item2_p19_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item2_p20" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p20_0" text="{s:sw_item2_p20_0}" hittest="false" />
+                        <Label id="sw_item2_p20_1" text="{s:sw_item2_p20_1}" hittest="false" />
+                        <Label id="sw_item2_p20_2" text="{s:sw_item2_p20_2}" hittest="false" />
+                        <Label id="sw_item2_p20_3" text="{s:sw_item2_p20_3}" hittest="false" />
+                        <Label id="sw_item2_p20_4" text="{s:sw_item2_p20_4}" hittest="false" />
+                        <Label id="sw_item2_p20_5" text="{s:sw_item2_p20_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p21" class="sw-mask" hittest="false">
+                        <Label id="sw_item2_p21_0" text="{s:sw_item2_p21_0}" hittest="false" />
+                        <Label id="sw_item2_p21_1" text="{s:sw_item2_p21_1}" hittest="false" />
+                        <Label id="sw_item2_p21_2" text="{s:sw_item2_p21_2}" hittest="false" />
+                        <Label id="sw_item2_p21_3" text="{s:sw_item2_p21_3}" hittest="false" />
+                        <Label id="sw_item2_p21_4" text="{s:sw_item2_p21_4}" hittest="false" />
+                        <Label id="sw_item2_p21_5" text="{s:sw_item2_p21_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p22" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item2_p22_0" text="{s:sw_item2_p22_0}" hittest="false" />
+                        <Label id="sw_item2_p22_1" text="{s:sw_item2_p22_1}" hittest="false" />
+                        <Label id="sw_item2_p22_2" text="{s:sw_item2_p22_2}" hittest="false" />
+                        <Label id="sw_item2_p22_3" text="{s:sw_item2_p22_3}" hittest="false" />
+                        <Label id="sw_item2_p22_4" text="{s:sw_item2_p22_4}" hittest="false" />
+                        <Label id="sw_item2_p22_5" text="{s:sw_item2_p22_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item2_p23" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item2_p23_0" text="{s:sw_item2_p23_0}" hittest="false" />
+                        <Label id="sw_item2_p23_1" text="{s:sw_item2_p23_1}" hittest="false" />
+                        <Label id="sw_item2_p23_2" text="{s:sw_item2_p23_2}" hittest="false" />
+                        <Label id="sw_item2_p23_3" text="{s:sw_item2_p23_3}" hittest="false" />
+                        <Label id="sw_item2_p23_4" text="{s:sw_item2_p23_4}" hittest="false" />
+                        <Label id="sw_item2_p23_5" text="{s:sw_item2_p23_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                  </Panel>
                   <Panel id="sw_item2_artwork" class="map-artwork" hittest="false" />
                 </Panel>
                 <Panel class="item-body" hittest="false">
@@ -146,6 +765,212 @@
               <Button id="sw_item3" class="item">
                 <Panel id="sw_item3_thumbnail" class="map-thumbnail hidden" hittest="false">
                   <Label id="sw_item3_no_image" class="no-image" text="{s:sw_item3_no_image}" hittest="false" />
+                  <Panel id="sw_item3_preview" class="sw-preview" hittest="false">
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p0" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p0_0" text="{s:sw_item3_p0_0}" hittest="false" />
+                        <Label id="sw_item3_p0_1" text="{s:sw_item3_p0_1}" hittest="false" />
+                        <Label id="sw_item3_p0_2" text="{s:sw_item3_p0_2}" hittest="false" />
+                        <Label id="sw_item3_p0_3" text="{s:sw_item3_p0_3}" hittest="false" />
+                        <Label id="sw_item3_p0_4" text="{s:sw_item3_p0_4}" hittest="false" />
+                        <Label id="sw_item3_p0_5" text="{s:sw_item3_p0_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p1" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p1_0" text="{s:sw_item3_p1_0}" hittest="false" />
+                        <Label id="sw_item3_p1_1" text="{s:sw_item3_p1_1}" hittest="false" />
+                        <Label id="sw_item3_p1_2" text="{s:sw_item3_p1_2}" hittest="false" />
+                        <Label id="sw_item3_p1_3" text="{s:sw_item3_p1_3}" hittest="false" />
+                        <Label id="sw_item3_p1_4" text="{s:sw_item3_p1_4}" hittest="false" />
+                        <Label id="sw_item3_p1_5" text="{s:sw_item3_p1_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p2" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p2_0" text="{s:sw_item3_p2_0}" hittest="false" />
+                        <Label id="sw_item3_p2_1" text="{s:sw_item3_p2_1}" hittest="false" />
+                        <Label id="sw_item3_p2_2" text="{s:sw_item3_p2_2}" hittest="false" />
+                        <Label id="sw_item3_p2_3" text="{s:sw_item3_p2_3}" hittest="false" />
+                        <Label id="sw_item3_p2_4" text="{s:sw_item3_p2_4}" hittest="false" />
+                        <Label id="sw_item3_p2_5" text="{s:sw_item3_p2_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p3" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p3_0" text="{s:sw_item3_p3_0}" hittest="false" />
+                        <Label id="sw_item3_p3_1" text="{s:sw_item3_p3_1}" hittest="false" />
+                        <Label id="sw_item3_p3_2" text="{s:sw_item3_p3_2}" hittest="false" />
+                        <Label id="sw_item3_p3_3" text="{s:sw_item3_p3_3}" hittest="false" />
+                        <Label id="sw_item3_p3_4" text="{s:sw_item3_p3_4}" hittest="false" />
+                        <Label id="sw_item3_p3_5" text="{s:sw_item3_p3_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p4" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p4_0" text="{s:sw_item3_p4_0}" hittest="false" />
+                        <Label id="sw_item3_p4_1" text="{s:sw_item3_p4_1}" hittest="false" />
+                        <Label id="sw_item3_p4_2" text="{s:sw_item3_p4_2}" hittest="false" />
+                        <Label id="sw_item3_p4_3" text="{s:sw_item3_p4_3}" hittest="false" />
+                        <Label id="sw_item3_p4_4" text="{s:sw_item3_p4_4}" hittest="false" />
+                        <Label id="sw_item3_p4_5" text="{s:sw_item3_p4_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p5" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p5_0" text="{s:sw_item3_p5_0}" hittest="false" />
+                        <Label id="sw_item3_p5_1" text="{s:sw_item3_p5_1}" hittest="false" />
+                        <Label id="sw_item3_p5_2" text="{s:sw_item3_p5_2}" hittest="false" />
+                        <Label id="sw_item3_p5_3" text="{s:sw_item3_p5_3}" hittest="false" />
+                        <Label id="sw_item3_p5_4" text="{s:sw_item3_p5_4}" hittest="false" />
+                        <Label id="sw_item3_p5_5" text="{s:sw_item3_p5_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p6" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p6_0" text="{s:sw_item3_p6_0}" hittest="false" />
+                        <Label id="sw_item3_p6_1" text="{s:sw_item3_p6_1}" hittest="false" />
+                        <Label id="sw_item3_p6_2" text="{s:sw_item3_p6_2}" hittest="false" />
+                        <Label id="sw_item3_p6_3" text="{s:sw_item3_p6_3}" hittest="false" />
+                        <Label id="sw_item3_p6_4" text="{s:sw_item3_p6_4}" hittest="false" />
+                        <Label id="sw_item3_p6_5" text="{s:sw_item3_p6_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p7" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p7_0" text="{s:sw_item3_p7_0}" hittest="false" />
+                        <Label id="sw_item3_p7_1" text="{s:sw_item3_p7_1}" hittest="false" />
+                        <Label id="sw_item3_p7_2" text="{s:sw_item3_p7_2}" hittest="false" />
+                        <Label id="sw_item3_p7_3" text="{s:sw_item3_p7_3}" hittest="false" />
+                        <Label id="sw_item3_p7_4" text="{s:sw_item3_p7_4}" hittest="false" />
+                        <Label id="sw_item3_p7_5" text="{s:sw_item3_p7_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p8" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p8_0" text="{s:sw_item3_p8_0}" hittest="false" />
+                        <Label id="sw_item3_p8_1" text="{s:sw_item3_p8_1}" hittest="false" />
+                        <Label id="sw_item3_p8_2" text="{s:sw_item3_p8_2}" hittest="false" />
+                        <Label id="sw_item3_p8_3" text="{s:sw_item3_p8_3}" hittest="false" />
+                        <Label id="sw_item3_p8_4" text="{s:sw_item3_p8_4}" hittest="false" />
+                        <Label id="sw_item3_p8_5" text="{s:sw_item3_p8_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p9" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p9_0" text="{s:sw_item3_p9_0}" hittest="false" />
+                        <Label id="sw_item3_p9_1" text="{s:sw_item3_p9_1}" hittest="false" />
+                        <Label id="sw_item3_p9_2" text="{s:sw_item3_p9_2}" hittest="false" />
+                        <Label id="sw_item3_p9_3" text="{s:sw_item3_p9_3}" hittest="false" />
+                        <Label id="sw_item3_p9_4" text="{s:sw_item3_p9_4}" hittest="false" />
+                        <Label id="sw_item3_p9_5" text="{s:sw_item3_p9_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p10" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p10_0" text="{s:sw_item3_p10_0}" hittest="false" />
+                        <Label id="sw_item3_p10_1" text="{s:sw_item3_p10_1}" hittest="false" />
+                        <Label id="sw_item3_p10_2" text="{s:sw_item3_p10_2}" hittest="false" />
+                        <Label id="sw_item3_p10_3" text="{s:sw_item3_p10_3}" hittest="false" />
+                        <Label id="sw_item3_p10_4" text="{s:sw_item3_p10_4}" hittest="false" />
+                        <Label id="sw_item3_p10_5" text="{s:sw_item3_p10_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p11" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p11_0" text="{s:sw_item3_p11_0}" hittest="false" />
+                        <Label id="sw_item3_p11_1" text="{s:sw_item3_p11_1}" hittest="false" />
+                        <Label id="sw_item3_p11_2" text="{s:sw_item3_p11_2}" hittest="false" />
+                        <Label id="sw_item3_p11_3" text="{s:sw_item3_p11_3}" hittest="false" />
+                        <Label id="sw_item3_p11_4" text="{s:sw_item3_p11_4}" hittest="false" />
+                        <Label id="sw_item3_p11_5" text="{s:sw_item3_p11_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p12" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p12_0" text="{s:sw_item3_p12_0}" hittest="false" />
+                        <Label id="sw_item3_p12_1" text="{s:sw_item3_p12_1}" hittest="false" />
+                        <Label id="sw_item3_p12_2" text="{s:sw_item3_p12_2}" hittest="false" />
+                        <Label id="sw_item3_p12_3" text="{s:sw_item3_p12_3}" hittest="false" />
+                        <Label id="sw_item3_p12_4" text="{s:sw_item3_p12_4}" hittest="false" />
+                        <Label id="sw_item3_p12_5" text="{s:sw_item3_p12_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p13" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p13_0" text="{s:sw_item3_p13_0}" hittest="false" />
+                        <Label id="sw_item3_p13_1" text="{s:sw_item3_p13_1}" hittest="false" />
+                        <Label id="sw_item3_p13_2" text="{s:sw_item3_p13_2}" hittest="false" />
+                        <Label id="sw_item3_p13_3" text="{s:sw_item3_p13_3}" hittest="false" />
+                        <Label id="sw_item3_p13_4" text="{s:sw_item3_p13_4}" hittest="false" />
+                        <Label id="sw_item3_p13_5" text="{s:sw_item3_p13_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p14" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p14_0" text="{s:sw_item3_p14_0}" hittest="false" />
+                        <Label id="sw_item3_p14_1" text="{s:sw_item3_p14_1}" hittest="false" />
+                        <Label id="sw_item3_p14_2" text="{s:sw_item3_p14_2}" hittest="false" />
+                        <Label id="sw_item3_p14_3" text="{s:sw_item3_p14_3}" hittest="false" />
+                        <Label id="sw_item3_p14_4" text="{s:sw_item3_p14_4}" hittest="false" />
+                        <Label id="sw_item3_p14_5" text="{s:sw_item3_p14_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p15" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p15_0" text="{s:sw_item3_p15_0}" hittest="false" />
+                        <Label id="sw_item3_p15_1" text="{s:sw_item3_p15_1}" hittest="false" />
+                        <Label id="sw_item3_p15_2" text="{s:sw_item3_p15_2}" hittest="false" />
+                        <Label id="sw_item3_p15_3" text="{s:sw_item3_p15_3}" hittest="false" />
+                        <Label id="sw_item3_p15_4" text="{s:sw_item3_p15_4}" hittest="false" />
+                        <Label id="sw_item3_p15_5" text="{s:sw_item3_p15_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p16" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p16_0" text="{s:sw_item3_p16_0}" hittest="false" />
+                        <Label id="sw_item3_p16_1" text="{s:sw_item3_p16_1}" hittest="false" />
+                        <Label id="sw_item3_p16_2" text="{s:sw_item3_p16_2}" hittest="false" />
+                        <Label id="sw_item3_p16_3" text="{s:sw_item3_p16_3}" hittest="false" />
+                        <Label id="sw_item3_p16_4" text="{s:sw_item3_p16_4}" hittest="false" />
+                        <Label id="sw_item3_p16_5" text="{s:sw_item3_p16_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p17" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p17_0" text="{s:sw_item3_p17_0}" hittest="false" />
+                        <Label id="sw_item3_p17_1" text="{s:sw_item3_p17_1}" hittest="false" />
+                        <Label id="sw_item3_p17_2" text="{s:sw_item3_p17_2}" hittest="false" />
+                        <Label id="sw_item3_p17_3" text="{s:sw_item3_p17_3}" hittest="false" />
+                        <Label id="sw_item3_p17_4" text="{s:sw_item3_p17_4}" hittest="false" />
+                        <Label id="sw_item3_p17_5" text="{s:sw_item3_p17_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p18" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p18_0" text="{s:sw_item3_p18_0}" hittest="false" />
+                        <Label id="sw_item3_p18_1" text="{s:sw_item3_p18_1}" hittest="false" />
+                        <Label id="sw_item3_p18_2" text="{s:sw_item3_p18_2}" hittest="false" />
+                        <Label id="sw_item3_p18_3" text="{s:sw_item3_p18_3}" hittest="false" />
+                        <Label id="sw_item3_p18_4" text="{s:sw_item3_p18_4}" hittest="false" />
+                        <Label id="sw_item3_p18_5" text="{s:sw_item3_p18_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p19" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p19_0" text="{s:sw_item3_p19_0}" hittest="false" />
+                        <Label id="sw_item3_p19_1" text="{s:sw_item3_p19_1}" hittest="false" />
+                        <Label id="sw_item3_p19_2" text="{s:sw_item3_p19_2}" hittest="false" />
+                        <Label id="sw_item3_p19_3" text="{s:sw_item3_p19_3}" hittest="false" />
+                        <Label id="sw_item3_p19_4" text="{s:sw_item3_p19_4}" hittest="false" />
+                        <Label id="sw_item3_p19_5" text="{s:sw_item3_p19_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item3_p20" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p20_0" text="{s:sw_item3_p20_0}" hittest="false" />
+                        <Label id="sw_item3_p20_1" text="{s:sw_item3_p20_1}" hittest="false" />
+                        <Label id="sw_item3_p20_2" text="{s:sw_item3_p20_2}" hittest="false" />
+                        <Label id="sw_item3_p20_3" text="{s:sw_item3_p20_3}" hittest="false" />
+                        <Label id="sw_item3_p20_4" text="{s:sw_item3_p20_4}" hittest="false" />
+                        <Label id="sw_item3_p20_5" text="{s:sw_item3_p20_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p21" class="sw-mask" hittest="false">
+                        <Label id="sw_item3_p21_0" text="{s:sw_item3_p21_0}" hittest="false" />
+                        <Label id="sw_item3_p21_1" text="{s:sw_item3_p21_1}" hittest="false" />
+                        <Label id="sw_item3_p21_2" text="{s:sw_item3_p21_2}" hittest="false" />
+                        <Label id="sw_item3_p21_3" text="{s:sw_item3_p21_3}" hittest="false" />
+                        <Label id="sw_item3_p21_4" text="{s:sw_item3_p21_4}" hittest="false" />
+                        <Label id="sw_item3_p21_5" text="{s:sw_item3_p21_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p22" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item3_p22_0" text="{s:sw_item3_p22_0}" hittest="false" />
+                        <Label id="sw_item3_p22_1" text="{s:sw_item3_p22_1}" hittest="false" />
+                        <Label id="sw_item3_p22_2" text="{s:sw_item3_p22_2}" hittest="false" />
+                        <Label id="sw_item3_p22_3" text="{s:sw_item3_p22_3}" hittest="false" />
+                        <Label id="sw_item3_p22_4" text="{s:sw_item3_p22_4}" hittest="false" />
+                        <Label id="sw_item3_p22_5" text="{s:sw_item3_p22_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item3_p23" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item3_p23_0" text="{s:sw_item3_p23_0}" hittest="false" />
+                        <Label id="sw_item3_p23_1" text="{s:sw_item3_p23_1}" hittest="false" />
+                        <Label id="sw_item3_p23_2" text="{s:sw_item3_p23_2}" hittest="false" />
+                        <Label id="sw_item3_p23_3" text="{s:sw_item3_p23_3}" hittest="false" />
+                        <Label id="sw_item3_p23_4" text="{s:sw_item3_p23_4}" hittest="false" />
+                        <Label id="sw_item3_p23_5" text="{s:sw_item3_p23_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                  </Panel>
                   <Panel id="sw_item3_artwork" class="map-artwork" hittest="false" />
                 </Panel>
                 <Panel class="item-body" hittest="false">
@@ -175,6 +1000,212 @@
               <Button id="sw_item4" class="item">
                 <Panel id="sw_item4_thumbnail" class="map-thumbnail hidden" hittest="false">
                   <Label id="sw_item4_no_image" class="no-image" text="{s:sw_item4_no_image}" hittest="false" />
+                  <Panel id="sw_item4_preview" class="sw-preview" hittest="false">
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p0" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p0_0" text="{s:sw_item4_p0_0}" hittest="false" />
+                        <Label id="sw_item4_p0_1" text="{s:sw_item4_p0_1}" hittest="false" />
+                        <Label id="sw_item4_p0_2" text="{s:sw_item4_p0_2}" hittest="false" />
+                        <Label id="sw_item4_p0_3" text="{s:sw_item4_p0_3}" hittest="false" />
+                        <Label id="sw_item4_p0_4" text="{s:sw_item4_p0_4}" hittest="false" />
+                        <Label id="sw_item4_p0_5" text="{s:sw_item4_p0_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p1" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p1_0" text="{s:sw_item4_p1_0}" hittest="false" />
+                        <Label id="sw_item4_p1_1" text="{s:sw_item4_p1_1}" hittest="false" />
+                        <Label id="sw_item4_p1_2" text="{s:sw_item4_p1_2}" hittest="false" />
+                        <Label id="sw_item4_p1_3" text="{s:sw_item4_p1_3}" hittest="false" />
+                        <Label id="sw_item4_p1_4" text="{s:sw_item4_p1_4}" hittest="false" />
+                        <Label id="sw_item4_p1_5" text="{s:sw_item4_p1_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p2" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p2_0" text="{s:sw_item4_p2_0}" hittest="false" />
+                        <Label id="sw_item4_p2_1" text="{s:sw_item4_p2_1}" hittest="false" />
+                        <Label id="sw_item4_p2_2" text="{s:sw_item4_p2_2}" hittest="false" />
+                        <Label id="sw_item4_p2_3" text="{s:sw_item4_p2_3}" hittest="false" />
+                        <Label id="sw_item4_p2_4" text="{s:sw_item4_p2_4}" hittest="false" />
+                        <Label id="sw_item4_p2_5" text="{s:sw_item4_p2_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p3" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p3_0" text="{s:sw_item4_p3_0}" hittest="false" />
+                        <Label id="sw_item4_p3_1" text="{s:sw_item4_p3_1}" hittest="false" />
+                        <Label id="sw_item4_p3_2" text="{s:sw_item4_p3_2}" hittest="false" />
+                        <Label id="sw_item4_p3_3" text="{s:sw_item4_p3_3}" hittest="false" />
+                        <Label id="sw_item4_p3_4" text="{s:sw_item4_p3_4}" hittest="false" />
+                        <Label id="sw_item4_p3_5" text="{s:sw_item4_p3_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p4" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p4_0" text="{s:sw_item4_p4_0}" hittest="false" />
+                        <Label id="sw_item4_p4_1" text="{s:sw_item4_p4_1}" hittest="false" />
+                        <Label id="sw_item4_p4_2" text="{s:sw_item4_p4_2}" hittest="false" />
+                        <Label id="sw_item4_p4_3" text="{s:sw_item4_p4_3}" hittest="false" />
+                        <Label id="sw_item4_p4_4" text="{s:sw_item4_p4_4}" hittest="false" />
+                        <Label id="sw_item4_p4_5" text="{s:sw_item4_p4_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p5" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p5_0" text="{s:sw_item4_p5_0}" hittest="false" />
+                        <Label id="sw_item4_p5_1" text="{s:sw_item4_p5_1}" hittest="false" />
+                        <Label id="sw_item4_p5_2" text="{s:sw_item4_p5_2}" hittest="false" />
+                        <Label id="sw_item4_p5_3" text="{s:sw_item4_p5_3}" hittest="false" />
+                        <Label id="sw_item4_p5_4" text="{s:sw_item4_p5_4}" hittest="false" />
+                        <Label id="sw_item4_p5_5" text="{s:sw_item4_p5_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p6" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p6_0" text="{s:sw_item4_p6_0}" hittest="false" />
+                        <Label id="sw_item4_p6_1" text="{s:sw_item4_p6_1}" hittest="false" />
+                        <Label id="sw_item4_p6_2" text="{s:sw_item4_p6_2}" hittest="false" />
+                        <Label id="sw_item4_p6_3" text="{s:sw_item4_p6_3}" hittest="false" />
+                        <Label id="sw_item4_p6_4" text="{s:sw_item4_p6_4}" hittest="false" />
+                        <Label id="sw_item4_p6_5" text="{s:sw_item4_p6_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p7" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p7_0" text="{s:sw_item4_p7_0}" hittest="false" />
+                        <Label id="sw_item4_p7_1" text="{s:sw_item4_p7_1}" hittest="false" />
+                        <Label id="sw_item4_p7_2" text="{s:sw_item4_p7_2}" hittest="false" />
+                        <Label id="sw_item4_p7_3" text="{s:sw_item4_p7_3}" hittest="false" />
+                        <Label id="sw_item4_p7_4" text="{s:sw_item4_p7_4}" hittest="false" />
+                        <Label id="sw_item4_p7_5" text="{s:sw_item4_p7_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p8" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p8_0" text="{s:sw_item4_p8_0}" hittest="false" />
+                        <Label id="sw_item4_p8_1" text="{s:sw_item4_p8_1}" hittest="false" />
+                        <Label id="sw_item4_p8_2" text="{s:sw_item4_p8_2}" hittest="false" />
+                        <Label id="sw_item4_p8_3" text="{s:sw_item4_p8_3}" hittest="false" />
+                        <Label id="sw_item4_p8_4" text="{s:sw_item4_p8_4}" hittest="false" />
+                        <Label id="sw_item4_p8_5" text="{s:sw_item4_p8_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p9" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p9_0" text="{s:sw_item4_p9_0}" hittest="false" />
+                        <Label id="sw_item4_p9_1" text="{s:sw_item4_p9_1}" hittest="false" />
+                        <Label id="sw_item4_p9_2" text="{s:sw_item4_p9_2}" hittest="false" />
+                        <Label id="sw_item4_p9_3" text="{s:sw_item4_p9_3}" hittest="false" />
+                        <Label id="sw_item4_p9_4" text="{s:sw_item4_p9_4}" hittest="false" />
+                        <Label id="sw_item4_p9_5" text="{s:sw_item4_p9_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p10" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p10_0" text="{s:sw_item4_p10_0}" hittest="false" />
+                        <Label id="sw_item4_p10_1" text="{s:sw_item4_p10_1}" hittest="false" />
+                        <Label id="sw_item4_p10_2" text="{s:sw_item4_p10_2}" hittest="false" />
+                        <Label id="sw_item4_p10_3" text="{s:sw_item4_p10_3}" hittest="false" />
+                        <Label id="sw_item4_p10_4" text="{s:sw_item4_p10_4}" hittest="false" />
+                        <Label id="sw_item4_p10_5" text="{s:sw_item4_p10_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p11" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p11_0" text="{s:sw_item4_p11_0}" hittest="false" />
+                        <Label id="sw_item4_p11_1" text="{s:sw_item4_p11_1}" hittest="false" />
+                        <Label id="sw_item4_p11_2" text="{s:sw_item4_p11_2}" hittest="false" />
+                        <Label id="sw_item4_p11_3" text="{s:sw_item4_p11_3}" hittest="false" />
+                        <Label id="sw_item4_p11_4" text="{s:sw_item4_p11_4}" hittest="false" />
+                        <Label id="sw_item4_p11_5" text="{s:sw_item4_p11_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p12" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p12_0" text="{s:sw_item4_p12_0}" hittest="false" />
+                        <Label id="sw_item4_p12_1" text="{s:sw_item4_p12_1}" hittest="false" />
+                        <Label id="sw_item4_p12_2" text="{s:sw_item4_p12_2}" hittest="false" />
+                        <Label id="sw_item4_p12_3" text="{s:sw_item4_p12_3}" hittest="false" />
+                        <Label id="sw_item4_p12_4" text="{s:sw_item4_p12_4}" hittest="false" />
+                        <Label id="sw_item4_p12_5" text="{s:sw_item4_p12_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p13" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p13_0" text="{s:sw_item4_p13_0}" hittest="false" />
+                        <Label id="sw_item4_p13_1" text="{s:sw_item4_p13_1}" hittest="false" />
+                        <Label id="sw_item4_p13_2" text="{s:sw_item4_p13_2}" hittest="false" />
+                        <Label id="sw_item4_p13_3" text="{s:sw_item4_p13_3}" hittest="false" />
+                        <Label id="sw_item4_p13_4" text="{s:sw_item4_p13_4}" hittest="false" />
+                        <Label id="sw_item4_p13_5" text="{s:sw_item4_p13_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p14" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p14_0" text="{s:sw_item4_p14_0}" hittest="false" />
+                        <Label id="sw_item4_p14_1" text="{s:sw_item4_p14_1}" hittest="false" />
+                        <Label id="sw_item4_p14_2" text="{s:sw_item4_p14_2}" hittest="false" />
+                        <Label id="sw_item4_p14_3" text="{s:sw_item4_p14_3}" hittest="false" />
+                        <Label id="sw_item4_p14_4" text="{s:sw_item4_p14_4}" hittest="false" />
+                        <Label id="sw_item4_p14_5" text="{s:sw_item4_p14_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p15" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p15_0" text="{s:sw_item4_p15_0}" hittest="false" />
+                        <Label id="sw_item4_p15_1" text="{s:sw_item4_p15_1}" hittest="false" />
+                        <Label id="sw_item4_p15_2" text="{s:sw_item4_p15_2}" hittest="false" />
+                        <Label id="sw_item4_p15_3" text="{s:sw_item4_p15_3}" hittest="false" />
+                        <Label id="sw_item4_p15_4" text="{s:sw_item4_p15_4}" hittest="false" />
+                        <Label id="sw_item4_p15_5" text="{s:sw_item4_p15_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p16" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p16_0" text="{s:sw_item4_p16_0}" hittest="false" />
+                        <Label id="sw_item4_p16_1" text="{s:sw_item4_p16_1}" hittest="false" />
+                        <Label id="sw_item4_p16_2" text="{s:sw_item4_p16_2}" hittest="false" />
+                        <Label id="sw_item4_p16_3" text="{s:sw_item4_p16_3}" hittest="false" />
+                        <Label id="sw_item4_p16_4" text="{s:sw_item4_p16_4}" hittest="false" />
+                        <Label id="sw_item4_p16_5" text="{s:sw_item4_p16_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p17" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p17_0" text="{s:sw_item4_p17_0}" hittest="false" />
+                        <Label id="sw_item4_p17_1" text="{s:sw_item4_p17_1}" hittest="false" />
+                        <Label id="sw_item4_p17_2" text="{s:sw_item4_p17_2}" hittest="false" />
+                        <Label id="sw_item4_p17_3" text="{s:sw_item4_p17_3}" hittest="false" />
+                        <Label id="sw_item4_p17_4" text="{s:sw_item4_p17_4}" hittest="false" />
+                        <Label id="sw_item4_p17_5" text="{s:sw_item4_p17_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p18" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p18_0" text="{s:sw_item4_p18_0}" hittest="false" />
+                        <Label id="sw_item4_p18_1" text="{s:sw_item4_p18_1}" hittest="false" />
+                        <Label id="sw_item4_p18_2" text="{s:sw_item4_p18_2}" hittest="false" />
+                        <Label id="sw_item4_p18_3" text="{s:sw_item4_p18_3}" hittest="false" />
+                        <Label id="sw_item4_p18_4" text="{s:sw_item4_p18_4}" hittest="false" />
+                        <Label id="sw_item4_p18_5" text="{s:sw_item4_p18_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p19" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p19_0" text="{s:sw_item4_p19_0}" hittest="false" />
+                        <Label id="sw_item4_p19_1" text="{s:sw_item4_p19_1}" hittest="false" />
+                        <Label id="sw_item4_p19_2" text="{s:sw_item4_p19_2}" hittest="false" />
+                        <Label id="sw_item4_p19_3" text="{s:sw_item4_p19_3}" hittest="false" />
+                        <Label id="sw_item4_p19_4" text="{s:sw_item4_p19_4}" hittest="false" />
+                        <Label id="sw_item4_p19_5" text="{s:sw_item4_p19_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                    <Panel class="sw-band" hittest="false">
+                      <Panel id="sw_item4_p20" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p20_0" text="{s:sw_item4_p20_0}" hittest="false" />
+                        <Label id="sw_item4_p20_1" text="{s:sw_item4_p20_1}" hittest="false" />
+                        <Label id="sw_item4_p20_2" text="{s:sw_item4_p20_2}" hittest="false" />
+                        <Label id="sw_item4_p20_3" text="{s:sw_item4_p20_3}" hittest="false" />
+                        <Label id="sw_item4_p20_4" text="{s:sw_item4_p20_4}" hittest="false" />
+                        <Label id="sw_item4_p20_5" text="{s:sw_item4_p20_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p21" class="sw-mask" hittest="false">
+                        <Label id="sw_item4_p21_0" text="{s:sw_item4_p21_0}" hittest="false" />
+                        <Label id="sw_item4_p21_1" text="{s:sw_item4_p21_1}" hittest="false" />
+                        <Label id="sw_item4_p21_2" text="{s:sw_item4_p21_2}" hittest="false" />
+                        <Label id="sw_item4_p21_3" text="{s:sw_item4_p21_3}" hittest="false" />
+                        <Label id="sw_item4_p21_4" text="{s:sw_item4_p21_4}" hittest="false" />
+                        <Label id="sw_item4_p21_5" text="{s:sw_item4_p21_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p22" class="sw-mask sw-half" hittest="false">
+                        <Label id="sw_item4_p22_0" text="{s:sw_item4_p22_0}" hittest="false" />
+                        <Label id="sw_item4_p22_1" text="{s:sw_item4_p22_1}" hittest="false" />
+                        <Label id="sw_item4_p22_2" text="{s:sw_item4_p22_2}" hittest="false" />
+                        <Label id="sw_item4_p22_3" text="{s:sw_item4_p22_3}" hittest="false" />
+                        <Label id="sw_item4_p22_4" text="{s:sw_item4_p22_4}" hittest="false" />
+                        <Label id="sw_item4_p22_5" text="{s:sw_item4_p22_5}" hittest="false" />
+                      </Panel>
+                      <Panel id="sw_item4_p23" class="sw-mask sw-third" hittest="false">
+                        <Label id="sw_item4_p23_0" text="{s:sw_item4_p23_0}" hittest="false" />
+                        <Label id="sw_item4_p23_1" text="{s:sw_item4_p23_1}" hittest="false" />
+                        <Label id="sw_item4_p23_2" text="{s:sw_item4_p23_2}" hittest="false" />
+                        <Label id="sw_item4_p23_3" text="{s:sw_item4_p23_3}" hittest="false" />
+                        <Label id="sw_item4_p23_4" text="{s:sw_item4_p23_4}" hittest="false" />
+                        <Label id="sw_item4_p23_5" text="{s:sw_item4_p23_5}" hittest="false" />
+                      </Panel>
+                    </Panel>
+                  </Panel>
                   <Panel id="sw_item4_artwork" class="map-artwork" hittest="false" />
                 </Panel>
                 <Panel class="item-body" hittest="false">

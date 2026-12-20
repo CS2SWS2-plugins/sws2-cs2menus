@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Prefer mounted map artwork in the HUD and fetch missing Steam Workshop previews on the server. The optional 128×72 fallback with six independently shaded bands needs the updated layout and `workshop_previews_v3.css`. Check availability with `sw_hudstatus` and disable it with `Menu.WorkshopPreviewFallback`.
+
+
 - Add `MapChangePicker` for administrator `!map` searches with localized immediate-change labels and the existing compact hold-E controls.
 
 - Show `!yd` name-prefix results on the left with five maps per page. Hold E and click to reserve. Exact names and IDs still reserve directly.

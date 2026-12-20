@@ -25,6 +25,7 @@ def element(node):
 
 css = STYLE.read_text()
 css += '\n' + (STYLE.parent / 'map_thumbnails.css').read_text()
+css += '\n' + (STYLE.parent / 'workshop_previews_v3.css').read_text()
 css = css.replace('file://{images}/', '../workshop/panorama/images/')
 css = css.replace('flow-children: down;', 'display: flex; flex-direction: column;')
 css = css.replace('flow-children: right;', 'display: flex; flex-direction: row;')
@@ -57,6 +58,8 @@ button:disabled { cursor: default; }
 .menu-box { pointer-events: auto; overflow: hidden; }
 .window-header, .heading, .menu-footer, .item, .category { align-items: center; }
 .map-thumbnail { position: relative; overflow: hidden; display: flex; align-items: center; }
+.sw-preview { position: absolute; top: 50%; left: 50%; margin: -360px 0 0 -384px; }
+.sw-mask { position: absolute; inset: 0; }
 .map-artwork { position: absolute; inset: 0; }
 .category { display: flex; }
 .nav-btn, .page-btn, .close-btn { display: flex; align-items: center; justify-content: center; }

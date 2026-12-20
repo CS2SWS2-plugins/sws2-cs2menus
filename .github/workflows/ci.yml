@@ -80,6 +80,9 @@ jobs:
       - name: Run AddonChecks regression checks
         run: dotnet run --project tests/AddonChecks/AddonChecks.csproj -c Release
 
+      - name: Check Workshop image fallback offline
+        run: dotnet run --project tests/PreviewChecks/PreviewChecks.csproj -c Release
+
       - name: Verify formatting and analyzers
         run: dotnet format sws2-cs2menus.sln --verify-no-changes --no-restore --severity warn
 

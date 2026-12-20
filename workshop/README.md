@@ -6,16 +6,29 @@
 
 1. 在 Steam 安装并启动 **Counter-Strike 2 Workshop Tools**，创建名为 `sws2cs2menus` 的 addon。
 2. 将本目录的 `panorama/` 复制到 `Counter-Strike 2/content/csgo_addons/sws2cs2menus/`，保持 XML、CSS 和图片的目录结构及面板 ID 不变。
-3. 在 Workshop Tools 编译布局、两个 CSS 文件与图片，发布为玩家可以下载的工坊资源，记录其真实数字 Workshop ID。
+3. 在 Workshop Tools 编译布局、三个 CSS 文件与图片，发布为玩家可以下载的工坊资源，记录其真实数字 Workshop ID。
 4. 安装服务器 MultiAddonManager，在 `csgo/addons/swiftlys2/configs/plugins/sws2-cs2menus/config.jsonc` 的 `Menu` 中填入 `HudLayoutWorkshopId`，保持 `Backend: "auto"` 和 `AutoMountHudAddon: true`。ID 也可作为包内 `resources/hud-addon.json` 默认值，运行配置优先；仓库默认 ID 为空。
 5. menus 会将 HUD ID 合并到实时 `mm_extra_addons` 并触发 MAM 刷新，保留其他 addon。无需将地图目录中所有地图 ID 加到此列表；HUD addon 和地图是不同资源。
 6. 服务器控制台运行 `sw_hudstatus`，确认 `layoutReady=True`、`renderer=hudlayout`。客户端完成下载后重连，先验证 `!menudemo`，再验证 `!admin`、`!yd` 和无人预定的 RTV 投票。
 
 `auto` / `hudlayout` 在布局未就绪时先回退中心 HTML；`classic` 固定中心 HTML 并关闭自动 HUD 注册。ID 已在列表中不表示资源已下载或挂载。需要同时检查 MAM 日志、`mm_print_searchpaths`、VPK 内是否包含 `panorama/layout/custom_game/sws2cs2menus/menu.vxml_c`，以及客户端是否已获取更新。
 
+### 在线补图
+
+已有 HUD 工坊项目可沿用原 ID 和全部图片。升级时请执行以下步骤。
+
+1. 保留项目里的 `map_thumbnails.css` 和 `panorama/images/`。在原 addon 内容目录覆盖 `panorama/layout/custom_game/sws2cs2menus/menu.xml`，添加 `panorama/styles/custom_game/sws2cs2menus/workshop_previews_v3.css`。自定义过 XML 的项目需将旧版样式引用换成新版，并替换五个 `sw_itemN_preview` 面板的完整内容。
+2. 用 Workshop Tools 编译布局和样式，确认生成 `menu.vxml_c` 与 `workshop_previews_v3.vcss_c`，更新同一工坊条目。服务器更新 menus 插件及随包的 `SixLabors.ImageSharp.dll`，保留原有 `Menu.HudLayoutWorkshopId`。等待服务器挂载新版资源并让客户端重连。
+3. 在服务器控制台运行 `sw_hudstatus`，检查 `renderer=hudlayout`、`layoutReady=True`、`WorkshopPreviewFallback=True` 和 `previewLayoutReady=True`。旧布局没有补图样式时会跳过在线请求。
+4. 在 `!yd` 或 `!map` 结果中核对一张已有包内截图的地图和一张未打包的工坊地图。下载期间可以继续翻页或关闭。用 RTV 检查实时票数刷新。注意检查 Windows 和 Linux 客户端的等宽字体是否能对齐色块。如有异常，在 menus 配置把 `Menu.WorkshopPreviewFallback` 设为 `false`，重载配置并重开菜单。
+
+插件按服务器挂载目录中的地图纹理文件判断是否有包内截图，无法获知个别客户端加载失败。请同步发布 CSS 映射和图片。包内截图始终在上层。缺图时仅为当前页的 `workshop:数字ID` 地图加载 Steam 封面。优先使用 `.Image(url)` 的有效 Steam 地址，缺失或已失效时按地图 ID 查询 `GetPublishedFileDetails`。只接受指定 Steam 图片域名的 HTTPS URL。过大的图片、网络失败或没有封面时显示本地化缺图提示。
+
+CS2 的自定义 HUD 接口可以设置文字和样式类。服务端居中裁切封面，用 Lanczos3 缩放至 128×72 并轻度锐化。六个横向区域分别选色，每个区域有三种底色和两层可叠加的半透明颜色，最多可组合出 12 种颜色。整页图片就绪后，每位玩家每个游戏刻只更新一张预览，翻页和关闭会丢弃待绘制的旧图。每个等宽字符表示 2×2 像素。精细截图仍需打包。多人共享下载任务和内存缓存，成功缓存 6 小时，失败缓存 2 分钟，最多同时处理两张。修改色块布局后可运行 `python3 tools/build_workshop_previews.py` 重新生成 XML 中的预览面板和样式表。
+
 ### 更新地图截图
 
-评分来自 mapmanager 配置，修改后重开菜单即可，不用重发工坊资源。截图是 addon 内的本地 CSS 背景；Steam 运行时作者/标题信息查询不会替换图片。进入 menus 仓库运行：
+评分来自 mapmanager 配置，修改后重开菜单即可，不用重发工坊资源。制作优先显示的包内高清截图时，进入 menus 仓库运行
 
 ```sh
 python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc
@@ -34,7 +47,7 @@ python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc
 python3 tools/build_map_thumbnails.py --config /path/to/mapmanager/config.jsonc --images images.json --offline
 ```
 
-相对图片路径以映射文件所在目录为基准；旧图有缓存，需要重新获取时先移除对应缓存。重新编译 XML、两个 CSS 文件和图片，更新同一个 Workshop addon；客户端重连，必要时重启客户端清理布局缓存。稳定地图 ID 不变时，仅改名称或评分不需要重做截图。
+相对图片路径以映射文件所在目录为基准；旧图有缓存，需要重新获取时先移除对应缓存。重新编译 XML、三个 CSS 文件和图片，更新同一个 Workshop addon；客户端重连，必要时重启客户端清理布局缓存。稳定地图 ID 不变时，仅改名称或评分不需要重做截图。
 
 ### 验证组合功能
 
@@ -55,7 +68,7 @@ menu backend.
 workshop/
 └── panorama/
     ├── layout/custom_game/sws2cs2menus/menu.xml
-    ├── styles/custom_game/sws2cs2menus/{menu,map_thumbnails}.css
+    ├── styles/custom_game/sws2cs2menus/{menu,map_thumbnails,workshop_previews_v3}.css
     └── images/custom_game/sws2cs2menus/maps/*.jpg
 ```
 
@@ -91,7 +104,7 @@ Copy the `panorama` folder from this repository into the addon root:
 Counter-Strike 2/content/csgo_addons/sws2cs2menus/
 └── panorama/
     ├── layout/custom_game/sws2cs2menus/menu.xml
-    ├── styles/custom_game/sws2cs2menus/{menu,map_thumbnails}.css
+    ├── styles/custom_game/sws2cs2menus/{menu,map_thumbnails,workshop_previews_v3}.css
     └── images/custom_game/sws2cs2menus/maps/*.jpg
 ```
 
@@ -259,11 +272,15 @@ against that file):
 python3 tools/build_map_thumbnails.py --config /path/to/config.jsonc --images images.json --offline
 ```
 
-Recompile **XML, both CSS files and images** with Workshop Tools. Mount the new
+Recompile **XML, all three CSS files and images** with Workshop Tools. Mount the new
 compiled addon on the server and client for local testing; restart/reconnect the
 client to clear cached layouts. Publish an addon update when ready to distribute.
-Remote runtime `ImageUrl` values remain metadata for other renderers; the native
-HUD cannot assign arbitrary background URLs through its server API.
+The native HUD cannot assign remote URLs as backgrounds. For Workshop maps without
+mounted artwork, the server uses a Steam `ImageUrl` or looks up the map by ID and
+renders a 128×72 approximation with up to 12 colors in each of six horizontal bands through plain labels. Recompile
+`menu.xml` and `workshop_previews_v3.css` once. Keep the existing screenshot CSS and
+images. Check `previewLayoutReady=True` using `sw_hudstatus`. Set
+`Menu.WorkshopPreviewFallback` to `false` to disable online previews.
 
 Browser preview: open `preview/index.html?menu=reservation`. Its ratings are
 illustrative sample data, not the actual ratings of those maps. Validate resource
