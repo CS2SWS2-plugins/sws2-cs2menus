@@ -12,12 +12,30 @@ void Check(bool condition, string message)
     if (!condition) throw new InvalidOperationException(message);
 }
 
+var defaults = new MenuBuilder(" ", 99, true, false, true);
+var unnamed = defaults.AddOption(o => o.Text(" ")).Build();
+Check(unnamed.Title == "Menu" && unnamed.PageSize == MenuServiceConstants.DefaultPageSize
+    && unnamed.ShowBack && !unnamed.ShowClose && unnamed.CloseOnSelect, "Builder preserves default settings and clamps page size");
+Check(unnamed.Id.StartsWith("menu-") && unnamed.Id.Length == 13 && unnamed.Id == defaults.Build().Id
+    && unnamed.Options[0].Id.StartsWith("option-") && unnamed.Options[0].Id.Length == 15
+    && unnamed.Options[0].Text == unnamed.Options[0].Id, "Generated menu and option IDs are stable and retain their format");
+var explicitIds = defaults.Id("search").PageSize(0).AddOption(o => o.Id("map-1")).Build();
+Check(explicitIds.Id == "search" && explicitIds.PageSize == 1 && explicitIds.Options[1].Text == "map-1"
+    && unnamed.Options.Count == 1, "Explicit IDs and page size overrides leave previous builds unchanged");
+
 var legacy = new LegacyBackend();
 Check(typeof(IMenuService).Assembly.GetName().Version == new Version(1, 0, 0, 0), "Shared ABI version stays stable across plugin preview/release versions");
 Check(typeof(IMenuService).GetProperty("IsCustomHudAvailable") is null, "HUD capability must not extend the shared base menu interface");
 Check(Enum.TryParse<MenuLayout>("MapVote", out var voteLayout) && voteLayout == (MenuLayout)5, "MapVote layout is appended without changing existing layout values");
 var voteAppearance = new MapMenuOptionAppearance(2, 3, 4, 5, "workshop:1") { VoteCount = 3, VotePercent = 67 };
 Check(voteAppearance.VoteCount == 3 && voteAppearance.VotePercent == 67 && voteAppearance.CkzNubTier == 2 && voteAppearance.VnlNubTier == 4, "Vote tallies extend map option metadata without changing existing ratings");
+Check(voteAppearance.ThumbnailClass == "map-thumb-6a7820da9fec66a0"
+    && ReferenceEquals(voteAppearance.ThumbnailClass, (voteAppearance with { VoteCount = 4 }).ThumbnailClass),
+    "Vote refresh reuses the packaged thumbnail class");
+Check((voteAppearance with { ThumbnailKey = "WORKSHOP:1" }).ThumbnailClass == voteAppearance.ThumbnailClass
+    && (voteAppearance with { ThumbnailKey = "workshop:2" }).ThumbnailClass != voteAppearance.ThumbnailClass
+    && (voteAppearance with { ThumbnailKey = null }).ThumbnailClass is null,
+    "Changing a copied appearance's map key cannot reuse a stale thumbnail");
 var keep = new MenuOptionDefinition { Id = MenuServiceConstants.KeepCurrentMapOptionId, Text = "Keep" };
 var maps = Enumerable.Range(0, 6).Select(i => new MenuOptionDefinition { Id = $"m{i}", Text = $"Map {i}" }).ToArray();
 var menu = new MenuDefinition { Id = "ballot", Title = "Vote", Layout = voteLayout, PageSize = 5 };
@@ -39,9 +57,26 @@ var next = new HudMenuFrame(new MenuDefinition { Id = "next", Title = "Vote", La
 Check(!next.RestoreFrom(frame) && !next.WantsInput && next.Page == 0, "New ballots do not inherit input or page");
 next.Populate([keep, .. maps.Take(5)]);
 Check(next.PageCount == 1, "Keep does not create an extra page");
+var sharedRows = Array.AsReadOnly<IMenuOptionDefinition>([maps[0], maps[1], keep, .. maps.Skip(2)]);
+next.Populate(sharedRows);
+Check(sharedRows[2] == keep && next.KeepOption == keep && next.PageItems.SequenceEqual(maps.Take(5)),
+    "Pinning keep in the middle preserves shared row order");
+next.Populate([keep]);
+Check(next.KeepOption == keep && next.PageCount == 1 && next.PageItems.Length == 0, "Keep-only ballot clears old rows");
 var picker = new HudMenuFrame(new MenuDefinition { Id = "picker", Title = "Reserve", Layout = MenuLayout.MapPicker, PageSize = 5 });
 picker.Populate([.. maps]);
 Check(picker.WantsInput && picker.PageItems.Length == 4 && picker.ResolveButton("sw_keep") is null, "Map picker still captures immediately with four slots");
+var many = Enumerable.Range(0, 23).Select(i => new MenuOptionDefinition { Id = $"workshop:{i}", Text = "kz_test" }).ToArray();
+var paged = new HudMenuFrame(new MenuDefinition { Id = "same", Title = "Match", Layout = MenuLayout.MapChangePicker, PageSize = 5 })
+    { UseKeyDown = true };
+for (var page = 0; page < 5; page++)
+{
+    paged.Page = page;
+    paged.Populate(many);
+    Check(paged.PageCount == 5 && paged.PageItems.SequenceEqual(many.Skip(page * 5).Take(5))
+        && paged.ResolveButton("sw_item0") == many[page * 5], "Same-title results select the ID on the current page");
+}
+Check(paged.ResolveButton("sw_item3") is null, "Partial final page rejects stale clicks");
 var search = new HudMenuFrame(new MenuDefinition { Id = "search", Title = "kz_a", Layout = MenuLayout.MapPrefixPicker, PageSize = 5 });
 search.Populate([.. maps]);
 Check(search.IsCompactMapMenu && !search.WantsInput && search.PageCount == 2 && search.PageItems.Length == 5,

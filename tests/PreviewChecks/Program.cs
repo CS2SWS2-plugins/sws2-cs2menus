@@ -35,6 +35,7 @@ Check(layout.Descendants("include").Any(e => e.Attribute("src")!.Value.EndsWith(
 for (var slot = 0; slot < 5; slot++)
 {
     var prefix = $"sw_item{slot}";
+    Check(ids.Contains(prefix + "_source"), $"Search source badge in slot {slot}");
     var row = layout.Descendants().Single(e => e.Attribute("id")?.Value == prefix + "_thumbnail");
     Check(row.Elements().Attributes("id").Select(a => a.Value).SequenceEqual(
         new[] { prefix + "_no_image", prefix + "_preview", prefix + "_artwork" }), $"Packaged image takes visual priority in slot {slot}");
@@ -147,6 +148,9 @@ Check(await cache.GetAsync("124", image) == null, "Bad image falls back to place
 handler.Bytes = new byte[6 * 1024 * 1024 + 1];
 Check(await cache.GetAsync("125", image) == null, "Oversize response is rejected");
 using var limited = new WorkshopPreviewCache(logger, handler, time);
+var authorTask = limited.AuthorAsync(76561198000000001);
+Check(ReferenceEquals(authorTask, limited.AuthorAsync(76561198000000001)) && await authorTask == "Test Author",
+    "Visible rows share sanitized Steam author names");
 var beforeLimit = handler.Urls.Count;
 Check(await limited.GetAsync("1000", image + "limited") == null && await limited.GetAsync("1001", null) == null
     && handler.Urls.Count == beforeLimit + 1, "Steam rate limit pauses new requests");
@@ -175,6 +179,8 @@ sealed class FakeSteam(byte[] bytes) : HttpMessageHandler
     {
         Urls.Add(request.RequestUri!.AbsoluteUri);
         if (Wait) await Task.Delay(Timeout.Infinite, token);
+        if (request.RequestUri.Host == "steamcommunity.com")
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<profile><steamID>Test Author</steamID></profile>") };
         if (request.Method == HttpMethod.Post)
         {
             var id = WrongId ? "0" : (await request.Content!.ReadAsStringAsync(token)).Split('=').Last();

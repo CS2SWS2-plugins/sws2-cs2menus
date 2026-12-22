@@ -10,7 +10,7 @@
     <PackageReference Include="SwiftlyS2.CS2" Version="*" />
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <ProjectReference Include="../../contracts/Sws2Cs2Menus.Contracts.csproj" />
-    <Compile Include="../../src/Services/HudMenuFrame.cs;../../src/Menus/MenuDefinition.cs" />
+    <Compile Include="../../src/Services/HudMenuFrame.cs;../../src/Menus/MenuDefinition.cs;../../src/Menus/MenuBuilder.cs" />
     <Compile Include="../../src/Services/MenuServiceProxy.cs;../../src/Services/IMenuBackend.cs;../../src/Configuration/MenuConfig.cs" />
   </ItemGroup>
 </Project>

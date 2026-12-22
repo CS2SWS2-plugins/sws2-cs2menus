@@ -24,12 +24,20 @@ internal sealed class HudMenuFrame(IMenuDefinition menu)
         return true;
     }
 
-    public void Populate(List<IMenuOptionDefinition> visibleOptions)
+    public void Populate(IReadOnlyList<IMenuOptionDefinition> visibleOptions)
     {
-        KeepOption = Menu.Layout == MenuLayout.MapVote
-            ? visibleOptions.FirstOrDefault(option => option.Id == MenuServiceConstants.KeepCurrentMapOptionId)
-            : null;
-        if (KeepOption is not null) visibleOptions.Remove(KeepOption);
+        KeepOption = null;
+        var keepIndex = visibleOptions.Count;
+        if (Menu.Layout == MenuLayout.MapVote)
+        {
+            for (var i = 0; i < visibleOptions.Count; i++)
+            {
+                if (visibleOptions[i].Id != MenuServiceConstants.KeepCurrentMapOptionId) continue;
+                KeepOption = visibleOptions[i];
+                keepIndex = i;
+                break;
+            }
+        }
 
         var limit = Menu.Layout switch
         {
@@ -38,9 +46,17 @@ internal sealed class HudMenuFrame(IMenuDefinition menu)
             _ => ItemSlots
         };
         var size = Math.Clamp(Menu.PageSize, 1, limit);
-        PageCount = Math.Max(1, (visibleOptions.Count + size - 1) / size);
+        var count = visibleOptions.Count - (KeepOption is null ? 0 : 1);
+        PageCount = Math.Max(1, (count + size - 1) / size);
         Page = Math.Clamp(Page, 0, PageCount - 1);
-        PageItems = visibleOptions.Skip(Page * size).Take(size).ToArray();
+        var start = Page * size;
+        var length = Math.Min(size, count - start);
+        if (PageItems.Length != length) PageItems = new IMenuOptionDefinition[length];
+        for (var i = 0; i < length; i++)
+        {
+            var index = start + i;
+            PageItems[i] = visibleOptions[index < keepIndex ? index : index + 1];
+        }
     }
 
     public IMenuOptionDefinition? ResolveButton(string buttonId)

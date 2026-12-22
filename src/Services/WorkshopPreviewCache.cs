@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
 
 namespace Sws2Cs2Menus.Services;
@@ -171,6 +172,53 @@ internal sealed class WorkshopPreviewCache : IDisposable
         return await response.Content.ReadAsByteArrayAsync(token);
     }
 
+    private readonly Dictionary<ulong, (DateTimeOffset Until, Task<string?> Work)> _authors = [];
+    private readonly SemaphoreSlim _authorSlots = new(3);
+
+    public Task<string?> AuthorAsync(ulong id)
+    {
+        lock (_cache)
+        {
+            if (_disposed || id == 0) return Task.FromResult<string?>(null);
+            var now = _time.GetUtcNow();
+            if (_authors.TryGetValue(id, out var entry) && entry.Until > now) return entry.Work;
+            if (_authors.Values.Count(a => !a.Work.IsCompleted) >= QueueLimit) return Task.FromResult<string?>(null);
+            if (_authors.Count >= Capacity) _authors.Remove(_authors.MinBy(a => a.Value.Until).Key);
+            var token = _shutdown.Token;
+            var task = Task.Run(() => FetchAuthorAsync(id, token));
+            _authors[id] = (now.AddHours(6), task);
+            return task;
+        }
+    }
+
+    private async Task<string?> FetchAuthorAsync(ulong id, CancellationToken stop)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
+            timeout.CancelAfter(TimeSpan.FromSeconds(8));
+            await _authorSlots.WaitAsync(timeout.Token);
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"https://steamcommunity.com/profiles/{id}/?xml=1");
+                using var stream = new MemoryStream(await ReadAsync(request, 512 * 1024, timeout.Token));
+                var name = XDocument.Load(stream).Root?.Element("steamID")?.Value;
+                if (!string.IsNullOrWhiteSpace(name))
+                    return new string(name.Where(c => !char.IsControl(c) && c is not '<' and not '>').Take(48).ToArray());
+            }
+            finally { _authorSlots.Release(); }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Steam author {Id} unavailable", id);
+        }
+        lock (_cache)
+        {
+            if (_authors.TryGetValue(id, out var entry)) _authors[id] = (_time.GetUtcNow().AddMinutes(2), entry.Work);
+        }
+        return null;
+    }
+
     public void Dispose()
     {
         lock (_cache)
@@ -178,6 +226,7 @@ internal sealed class WorkshopPreviewCache : IDisposable
             if (_disposed) return;
             _disposed = true;
             _cache.Clear();
+            _authors.Clear();
         }
         _shutdown.Cancel();
         _client.Dispose();

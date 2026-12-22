@@ -5,8 +5,6 @@ using SwiftlyS2.Shared.Menu.Components;
 using SwiftlyS2.Shared.Players;
 using Sws2Cs2Menus.Configuration;
 using Sws2Cs2Menus.Contracts;
-using Sws2Cs2Menus.Menus;
-using MenuBuilderContract = Sws2Cs2Menus.Contracts.IMenuBuilder;
 
 namespace Sws2Cs2Menus.Services;
 
@@ -16,7 +14,7 @@ namespace Sws2Cs2Menus.Services;
 /// by the framework; this service adds the shared KZ menu contract, permission
 /// checks and lifecycle cleanup.
 /// </summary>
-internal sealed class ClassicMenuBackend : IMenuBackend
+internal sealed class ClassicMenuBackend : MenuBackend
 {
     private sealed class MenuFrame
     {
@@ -44,67 +42,15 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         public int CloseAttempts { get; set; }
     }
 
-    private readonly ISwiftlyCore _core;
-    private readonly ILogger _logger;
     private readonly object _sync = new();
     private readonly Dictionary<int, PlayerSession> _sessions = [];
     private readonly HashSet<int> _closingAll = [];
 
-    private MenuConfig _config;
-    private volatile bool _available;
     private bool _disposed;
 
-    public ClassicMenuBackend(ISwiftlyCore core, MenuConfig config)
-    {
-        _core = core;
-        _logger = core.Logger;
-        _config = config;
-        _available = true;
-    }
+    public ClassicMenuBackend(ISwiftlyCore core, MenuConfig config) : base(core, config) { }
 
-    public bool IsAvailable => _available;
-
-    public event EventHandler<MenuSessionEventArgs>? MenuOpened;
-
-    public event EventHandler<MenuSessionEventArgs>? MenuClosed;
-
-    public void ApplyConfig(MenuConfig config)
-    {
-        _config = config;
-    }
-
-    public void OnPlayerJoined(IPlayer player)
-    {
-        // The classic renderer does not own per-player entities.
-    }
-
-    public MenuBuilderContract CreateMenu(string title)
-    {
-        var menu = _config.Menu;
-        return new MenuBuilder(
-            title,
-            menu.DefaultPageSize,
-            menu.ShowBack,
-            menu.ShowClose,
-            menu.CloseOnSelect);
-    }
-
-    public MenuOpenResult Open(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: false);
-    }
-
-    public MenuOpenResult OpenSubMenu(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: true);
-    }
-
-    public MenuOpenResult ReplaceCurrent(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: true, replaceCurrent: true);
-    }
-
-    public bool Back(IPlayer player)
+    public override bool Back(IPlayer player)
     {
         lock (_sync)
         {
@@ -125,7 +71,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public bool Close(IPlayer player)
+    public override bool Close(IPlayer player)
     {
         lock (_sync)
         {
@@ -141,7 +87,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public bool IsOpen(IPlayer player)
+    public override bool IsOpen(IPlayer player)
     {
         lock (_sync)
         {
@@ -151,7 +97,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public IMenuDefinition? GetCurrentMenu(IPlayer player)
+    public override IMenuDefinition? GetCurrentMenu(IPlayer player)
     {
         lock (_sync)
         {
@@ -161,7 +107,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public IReadOnlyList<IMenuDefinition> GetNavigationStack(IPlayer player)
+    public override IReadOnlyList<IMenuDefinition> GetNavigationStack(IPlayer player)
     {
         lock (_sync)
         {
@@ -188,12 +134,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public void CloseAll()
-    {
-        Shutdown(MenuCloseReason.Closed, keepAvailable: true);
-    }
-
-    public void Shutdown(MenuCloseReason reason)
+    public override void Shutdown(MenuCloseReason reason)
     {
         Shutdown(reason, keepAvailable: false);
     }
@@ -202,12 +143,12 @@ internal sealed class ClassicMenuBackend : IMenuBackend
     /// Closes every session with the supplied reason but keeps the service
     /// available. Used for map changes, where the plugin stays loaded.
     /// </summary>
-    public void ClearSessions(MenuCloseReason reason)
+    public override void ClearSessions(MenuCloseReason reason)
     {
         Shutdown(reason, keepAvailable: true);
     }
 
-    public void CleanupPlayer(int playerId, MenuCloseReason reason = MenuCloseReason.Disconnected)
+    public override void CleanupPlayer(int playerId, MenuCloseReason reason = MenuCloseReason.Disconnected)
     {
         lock (_sync)
         {
@@ -258,7 +199,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         if (_disposed)
         {
@@ -269,30 +210,8 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         Shutdown(MenuCloseReason.PluginUnload, keepAvailable: false);
     }
 
-    private MenuOpenResult OpenInternal(IPlayer player, IMenuDefinition menu, bool push, bool replaceCurrent = false)
+    protected override MenuOpenResult OpenCore(IPlayer player, IMenuDefinition menu, bool push, bool replaceCurrent)
     {
-        ArgumentNullException.ThrowIfNull(menu);
-
-        if (!_available)
-        {
-            return MenuOpenResult.Unavailable;
-        }
-
-        if (!IsUsablePlayer(player))
-        {
-            return MenuOpenResult.InvalidPlayer;
-        }
-
-        if (!HasPermission(player, menu.Permission))
-        {
-            return MenuOpenResult.NoPermission;
-        }
-
-        if (GetVisibleOptions(player, menu).Count == 0)
-        {
-            return MenuOpenResult.NoOptions;
-        }
-
         lock (_sync)
         {
             var hasSession = _sessions.TryGetValue(player.PlayerID, out var session);
@@ -438,7 +357,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
                     option.Text,
                     context => HandleSubMenuAsync(context, option, submenu),
                     option.Id);
-                ConfigureComponent(button, option, closeOnSelect: false, option.SubMenu.Permission);
+                ConfigureComponent(button, option, closeOnSelect: false);
                 builder.Add(button);
                 continue;
             }
@@ -461,15 +380,11 @@ internal sealed class ClassicMenuBackend : IMenuBackend
     private void ConfigureComponent(
         ButtonComponent component,
         IMenuOptionDefinition option,
-        bool closeOnSelect,
-        string? extraPermission = null)
+        bool closeOnSelect)
     {
         component.Visible = !option.Hidden;
         component.Enabled = option.Enabled;
-        component.VisibleWhen = session =>
-            !option.Hidden
-            && HasPermission(session.Player, option.Permission)
-            && HasPermission(session.Player, extraPermission);
+        component.VisibleWhen = session => _core.IsVisible(session.Player, option);
         component.EnabledWhen = _ => option.Enabled;
         component.Comment = option.Comment ?? _config.Menu.DefaultComment;
         component.PlaySound = _config.Menu.PlaySound;
@@ -494,7 +409,7 @@ internal sealed class ClassicMenuBackend : IMenuBackend
 
     private async ValueTask HandleOptionAsync(MenuActionContext context, IMenuOptionDefinition option)
     {
-        if (!HasPermission(context.Player, option.Permission))
+        if (!_core.HasMenuPermission(context.Player, option.Permission))
         {
             return;
         }
@@ -552,8 +467,8 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         IMenuOptionDefinition option,
         IMenu submenu)
     {
-        if (!HasPermission(context.Player, option.Permission)
-            || !HasPermission(context.Player, option.SubMenu?.Permission))
+        if (!_core.HasMenuPermission(context.Player, option.Permission)
+            || !_core.HasMenuPermission(context.Player, option.SubMenu?.Permission))
         {
             return;
         }
@@ -861,88 +776,5 @@ internal sealed class ClassicMenuBackend : IMenuBackend
         }
 
         return _sessions.TryGetValue(player.PlayerID, out session!);
-    }
-
-    private static bool IsUsablePlayer(IPlayer player)
-    {
-        return player != null
-            && player.IsValid
-            && !player.IsFakeClient
-            && (player.Controller?.IsValid ?? false);
-    }
-
-    private bool HasPermission(IPlayer player, string? permission)
-    {
-        return string.IsNullOrWhiteSpace(permission)
-            || _core.Permission.PlayerHasPermission(player.SteamID, permission);
-    }
-
-    private List<IMenuOptionDefinition> GetVisibleOptions(IPlayer player, IMenuDefinition menu)
-    {
-        return menu.Options
-            .Where(option => !option.Hidden
-                && HasPermission(player, option.Permission)
-                && (option.SubMenu == null || HasPermission(player, option.SubMenu.Permission)))
-            .ToList();
-    }
-
-    private void InvokeClosed(IMenuDefinition menu, IPlayer player, MenuCloseReason reason)
-    {
-        if (menu.Closed == null)
-        {
-            return;
-        }
-
-        var context = new MenuContext
-        {
-            Player = player,
-            Menu = menu,
-            Service = this,
-            Reason = reason
-        };
-
-        _ = InvokeClosedAsync(menu, context, reason);
-    }
-
-    private async Task InvokeClosedAsync(IMenuDefinition menu, MenuContext context, MenuCloseReason reason)
-    {
-        try
-        {
-            await menu.Closed!(context);
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(
-                exception,
-                "[sws2-cs2menus] Closed callback for menu '{MenuId}' threw for {PlayerName} ({PlayerId}, {Reason})",
-                menu.Id,
-                context.Player.Name,
-                context.Player.PlayerID,
-                reason);
-        }
-    }
-
-    private void RaiseMenuOpened(IPlayer player, IMenuDefinition menu)
-    {
-        try
-        {
-            MenuOpened?.Invoke(this, new MenuSessionEventArgs { Player = player, Menu = menu });
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "[sws2-cs2menus] MenuOpened handler threw");
-        }
-    }
-
-    private void RaiseMenuClosed(IPlayer player, IMenuDefinition menu, MenuCloseReason reason)
-    {
-        try
-        {
-            MenuClosed?.Invoke(this, new MenuSessionEventArgs { Player = player, Menu = menu, Reason = reason });
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "[sws2-cs2menus] MenuClosed handler threw");
-        }
     }
 }

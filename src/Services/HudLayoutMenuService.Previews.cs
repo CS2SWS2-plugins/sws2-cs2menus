@@ -24,6 +24,35 @@ internal sealed partial class HudLayoutMenuService
         catch { return false; }
     }
 
+    private string ResolveAuthor(PlayerSession session, HudMenuFrame frame, int index,
+        IMenuOptionDefinition option, string comment, ulong author)
+    {
+        // The Steam ID is also a readable fallback when the profile is unavailable.
+        var suffix = author.ToString();
+        if (!comment.EndsWith(suffix, StringComparison.Ordinal)) return comment;
+        var prefix = comment[..^suffix.Length];
+        var lookup = _previews.AuthorAsync(author);
+        if (lookup.IsCompletedSuccessfully)
+            return lookup.Result is { Length: > 0 } name ? prefix + name : comment;
+
+        _ = ShowAuthorAsync();
+        return comment;
+
+        async Task ShowAuthorAsync()
+        {
+            if (await lookup.ConfigureAwait(false) is not { Length: > 0 } name || !_available) return;
+            _core.Scheduler.NextTick(() =>
+            {
+                lock (_sync)
+                {
+                    if (!_available || !IsCurrentSession(session) || session.Stack.LastOrDefault() != frame ||
+                        frame.PageItems.ElementAtOrDefault(index) != option || session.Entity is not { IsValidEntity: true }) return;
+                    SetTextLocked(session, $"sw_item{index}_comment", prefix + name);
+                }
+            });
+        }
+    }
+
     private void UpdatePreviewLocked(PlayerSession session, int index, MapMenuOptionAppearance? map, string? imageUrl)
     {
         var slot = session.Previews[index];

@@ -274,6 +274,7 @@
                   <Panel id="sw_item0_vote_meta" class="vote-meta hidden" hittest="false">
                     <Label id="sw_item0_ckz_badge" class="vote-tier" text="{s:sw_item0_ckz_badge}" hittest="false" />
                     <Label id="sw_item0_vnl_badge" class="vote-tier" text="{s:sw_item0_vnl_badge}" hittest="false" />
+                    <Label id="sw_item0_source" class="vote-tier search-source hidden" text="{s:sw_item0_source}" hittest="false" />
                   </Panel>
                 </Panel>
                 <Panel id="sw_item0_tiers" class="map-tiers hidden" hittest="false">
@@ -509,6 +510,7 @@
                   <Panel id="sw_item1_vote_meta" class="vote-meta hidden" hittest="false">
                     <Label id="sw_item1_ckz_badge" class="vote-tier" text="{s:sw_item1_ckz_badge}" hittest="false" />
                     <Label id="sw_item1_vnl_badge" class="vote-tier" text="{s:sw_item1_vnl_badge}" hittest="false" />
+                    <Label id="sw_item1_source" class="vote-tier search-source hidden" text="{s:sw_item1_source}" hittest="false" />
                   </Panel>
                 </Panel>
                 <Panel id="sw_item1_tiers" class="map-tiers hidden" hittest="false">
@@ -744,6 +746,7 @@
                   <Panel id="sw_item2_vote_meta" class="vote-meta hidden" hittest="false">
                     <Label id="sw_item2_ckz_badge" class="vote-tier" text="{s:sw_item2_ckz_badge}" hittest="false" />
                     <Label id="sw_item2_vnl_badge" class="vote-tier" text="{s:sw_item2_vnl_badge}" hittest="false" />
+                    <Label id="sw_item2_source" class="vote-tier search-source hidden" text="{s:sw_item2_source}" hittest="false" />
                   </Panel>
                 </Panel>
                 <Panel id="sw_item2_tiers" class="map-tiers hidden" hittest="false">
@@ -979,6 +982,7 @@
                   <Panel id="sw_item3_vote_meta" class="vote-meta hidden" hittest="false">
                     <Label id="sw_item3_ckz_badge" class="vote-tier" text="{s:sw_item3_ckz_badge}" hittest="false" />
                     <Label id="sw_item3_vnl_badge" class="vote-tier" text="{s:sw_item3_vnl_badge}" hittest="false" />
+                    <Label id="sw_item3_source" class="vote-tier search-source hidden" text="{s:sw_item3_source}" hittest="false" />
                   </Panel>
                 </Panel>
                 <Panel id="sw_item3_tiers" class="map-tiers hidden" hittest="false">
@@ -1214,6 +1218,7 @@
                   <Panel id="sw_item4_vote_meta" class="vote-meta hidden" hittest="false">
                     <Label id="sw_item4_ckz_badge" class="vote-tier" text="{s:sw_item4_ckz_badge}" hittest="false" />
                     <Label id="sw_item4_vnl_badge" class="vote-tier" text="{s:sw_item4_vnl_badge}" hittest="false" />
+                    <Label id="sw_item4_source" class="vote-tier search-source hidden" text="{s:sw_item4_source}" hittest="false" />
                   </Panel>
                 </Panel>
                 <Panel id="sw_item4_tiers" class="map-tiers hidden" hittest="false">

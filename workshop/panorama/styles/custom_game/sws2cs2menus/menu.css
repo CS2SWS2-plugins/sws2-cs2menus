@@ -153,7 +153,10 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
     width: 100%; font-family: "Consolas", "Noto Sans Mono CJK SC", monospace;
     color: #f0f2f4; font-size: 14px; font-weight: normal; white-space: nowrap; text-overflow: ellipsis;
 }
-.map-vote .item-comment, .map-vote .map-tiers, .map-vote .item-action { visibility: collapse; }
+.map-vote .item-comment { margin-top: 2px; font-size: 12px; color: #b9c6cf; }
+.map-vote .search-source { margin-right: 0px; color: #b7d9ff; background-color: #254566a8; border: 1px solid #8dbdf858; }
+.map-vote .search-source.listed { color: #a2e5c7; background-color: #184538a8; border: 1px solid #71d8af58; }
+.map-vote .map-tiers, .map-vote .item-action { visibility: collapse; }
 .vote-meta { width: 100%; margin-top: 4px; flow-children: right; }
 .vote-tier {
     margin-right: 6px; padding: 2px 6px; vertical-align: center; white-space: nowrap;

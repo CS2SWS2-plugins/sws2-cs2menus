@@ -108,6 +108,14 @@ HUD ID 与 mapmanager 中的地图工坊 ID 不同；本插件不会从地图标
 
 取消/暂停 RTV、统计票数、管理员资格均由业务插件负责；menus 本身不维护地图顺序、预定或封禁。
 
+## 工坊选图 HUD
+
+`!yd <名称、片段或 ID>` 和管理员 `!map <名称、片段或 ID>` 使用现有左侧紧凑面板。每页 5 张，只有一个匹配结果也按住 E 点击确认。来源标签区分已收录、本地地图和创意工坊，作者昵称只为可见地图查询，个人资料暂不可用时显示作者 Steam ID 或未知。
+
+更新同一个 HUD 工坊资源时同时编译新版 `menu.xml`、`menu.css`、`workshop_previews_v3.css`，保留 `map_thumbnails.css` 和已有截图。重启服务器后运行 `sw_hudstatus`，检查新版布局和 `previewLayoutReady=True`。搭配同一批 menus、mapmanager、admin、rockthevote DLL。
+
+[同名结果示例](preview/workshop-search.png) · [管理员确认示例](preview/workshop-change.png) · [23 张同名结果交互预览](preview/index.html?menu=prefix&prefix=kz_angina&sample=duplicates)。作者、重复名称、ID、等级和图片组合为预览样例。
+
 ## 地图截图与四类评分
 
 地图 HUD 优先使用稳定地图 ID 对应的包内截图。admin 与无参数 `!yd` 展示 CKZ NUB、CKZ PRO、VNL NUB、VNL PRO 四类评分；名称搜索和 RTV 选票卡片只展示 CKZ NUB 与 VNL NUB 两个等级徽章。NUB 为存点，PRO 为裸跳；未知评分及缺图分别显示占位。三类界面共用这些截图资源。

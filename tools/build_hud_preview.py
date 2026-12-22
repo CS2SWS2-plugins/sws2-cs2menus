@@ -113,9 +113,15 @@ function reservation() {
 
 // Sample data only. Compact layouts use hold-E mouse interaction.
 const english = new URLSearchParams(location.search).get('lang')==='en';
-const compactMaps=maps.map(([name,id],i)=>({
+let compactMaps=maps.map(([name,id],i)=>({
  name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
-})).filter(map=>!prefixMode || map.name.toLowerCase().startsWith(prefix.toLowerCase()));
+})).filter(map=>!prefixMode || map.name.toLowerCase().includes(prefix.toLowerCase()) || map.id===prefix);
+if(prefixMode && new URLSearchParams(location.search).get('sample')==='duplicates') {
+ compactMaps=Array.from({length:23},(_,i)=>({
+  ...compactMaps[i%compactMaps.length], name:prefix, imageId:maps[i%maps.length][1],
+  id:i===0?'3636272568':String(3900000000+i), ckz:i===0?1:null, vnl:i===0?2:null
+ }));
+}
 const keep={name:english?'Keep current map':'保持当前地图',votes:1};
 const compactPages=Math.ceil(compactMaps.length/5);
 let compactIndex=0, voteClock=58, voteInterval=null;
@@ -165,10 +171,17 @@ function drawCompactCard() {
   if(!v) continue;
   $(id+'_vote_stat').classList.toggle('hidden',prefixMode);
   for(const suffix of ['thumbnail','vote_meta']) $(id+'_'+suffix).classList.remove('hidden');
-  $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.id]||'');
+  $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.imageId||v.id]||'');
   text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); if(voteMode) stats(id,v);
   for(const [suffix,tier,label] of [['ckz_badge',v.ckz,'CKZ NUB '],['vnl_badge',v.vnl,'VNL NUB ']]) {
    const badge=$(id+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  if(prefixMode) {
+   const listed=compactIndex===0 && i===0;
+   const source=$(id+'_source');
+   source.className='vote-tier search-source'+(listed?' listed':'');
+   source.textContent=listed?(english?'Listed':'已收录'):(english?'Workshop':'创意工坊');
+   text(id+'_comment','ID '+v.id+' · '+(english?'By ':'作者 ')+['Lumen','North', '澄空', 'Eastwind', 'Sora'][i]);
   }
   row.onclick=()=>selectCompactMap(v);
  }
