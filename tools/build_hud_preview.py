@@ -25,14 +25,19 @@ def element(node):
 
 css = STYLE.read_text()
 css += '\n' + (STYLE.parent / 'map_thumbnails.css').read_text()
+css += '\n' + (STYLE.parent / 'workshop_previews_v3.css').read_text()
 css = css.replace('file://{images}/', '../workshop/panorama/images/')
 css = css.replace('flow-children: down;', 'display: flex; flex-direction: column;')
 css = css.replace('flow-children: right;', 'display: flex; flex-direction: row;')
 css = css.replace('width: fill-parent-flow(1);', 'flex: 1; min-width: 0; width: auto;')
 css = css.replace('height: fill-parent-flow(1);', 'flex: 1; min-height: 0; height: auto;')
+css = css.replace('height: fit-children;', 'height: auto; flex: none;')
 css = css.replace('visibility: collapse;', 'display: none !important;')
-css = css.replace('box-shadow: fill #000000b0 0px 14px 64px 0px;', 'box-shadow: 0 14px 64px #000000b0;')
+css = css.replace('visibility: visible;', 'display: flex !important;')
+css = css.replace('Label', 'span')
+css = re.sub(r'box-shadow: fill (#[0-9a-f]+) ([^;]+);', r'box-shadow: \2 \1;', css)
 css = re.sub(r'(horizontal|vertical)-align: [\w-]+;', '', css)
+css = '\n'.join(line.rstrip() for line in css.split('\n'))
 css = re.sub(r"@keyframes '([^']+)'", r'@keyframes \1', css)
 body = element(ET.parse(LAYOUT).getroot().find('Panel'))
 adapter = '''
@@ -53,6 +58,8 @@ button:disabled { cursor: default; }
 .menu-box { pointer-events: auto; overflow: hidden; }
 .window-header, .heading, .menu-footer, .item, .category { align-items: center; }
 .map-thumbnail { position: relative; overflow: hidden; display: flex; align-items: center; }
+.sw-preview { position: absolute; top: 50%; left: 50%; margin: -360px 0 0 -384px; }
+.sw-mask { position: absolute; inset: 0; }
 .map-artwork { position: absolute; inset: 0; }
 .category { display: flex; }
 .nav-btn, .page-btn, .close-btn { display: flex; align-items: center; justify-content: center; }
@@ -61,6 +68,20 @@ button:disabled { cursor: default; }
 .footer-text { overflow: hidden; }
 #toast { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; color: #b4cec5; display: none; }
 #reopen { position: absolute; inset: 0; margin: auto; width: 200px; height: 48px; border: 1px solid #98c8bc40; border-radius: 4px; background: #17211f; text-align: center; display: none; }
+.vote-heading, .vote-stat { justify-content: center; }
+.vote-timer, .vote-meta { align-items: center; }
+.vote-count, .vote-percent { line-height: 1.1; }
+#sw_root.map-vote { justify-content: flex-start; }
+.map-vote:not(.vote-active) .menu-box { pointer-events: none; }
+.map-vote .workspace { flex: none; width: 100%; }
+.map-vote .item-body, .map-vote .vote-heading { line-height: 1.24; }
+.map-vote .keep-hint, .map-vote .keep-title, .vote-title { overflow: hidden; }
+.map-vote .keep-thumbnail, .map-vote .vote-key { justify-content: center; align-items: center; }
+.vote-clock > div { position: absolute; }
+.clock-minute { left: 50%; transform: translateX(-50%); }
+.map-vote .page-btn span, .map-vote .close-btn span { line-height: 1; }
+.map-vote .item-text { font-family: "Noto Sans Mono CJK SC", monospace; }
+.map-vote .item, .map-vote .close-btn, .map-vote .page-btn { padding-block: 0; }
 '''
 script = r'''
 const $ = id => document.getElementById(id);
@@ -68,21 +89,123 @@ const text = (id, value) => { $(id).textContent = value; };
 const maps = Object.entries({kz_angina:'3636272568',kz_angina_x:'3746453872',kz_antimony:'3609954118',kz_asteroid_beach:'3771237485',kz_avalon:'3583337319',kz_bayharborbhopper:'3593758954',kz_bhop_apricity:'3514400945',kz_bhop_majka:'3764093804',kz_bhop_slide:'3636997995'});
 const people = ['XBDJ', 'Alice', '山海', 'KZ enjoyer', '夜航星', 'a_very_long_player_name_for_layout_check', '青空'];
 const thumbnailClasses = {};
-Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>render());
+Promise.all(maps.map(async ([name,id])=>{ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('workshop:'+id)); thumbnailClasses[id]='map-thumb-'+Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16); })).then(()=>{ if(compactMode) drawCompactCard(); else render(); });
 const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';
+const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';
+const forceMode = !voteMode && new URLSearchParams(location.search).get('menu')==='map';
+const prefixMode = forceMode || (!voteMode && new URLSearchParams(location.search).get('menu')==='prefix');
+const prefix = (new URLSearchParams(location.search).get('prefix')||'kz_a').trim();
+const compactMode = voteMode || prefixMode;
 const stack = [];
 let activeCategory = 0;
 const item = (name, comment, action, danger=false, disabled=false) => ({name, comment, action, danger, disabled});
 function push(title, comment, items, layout='list') { stack.push({title,comment,items,layout,page:0}); render(); }
 function toast(message) { text('toast', '预览：'+message); $('toast').style.display='block'; clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500); }
 function selectCategory(index) { activeCategory=index; stack.length=0; if(index===0) players(); else if(index===1) mapManagement(); else if(index===2) banFilters(); else serverMenu(); }
-function home() { if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
+function home() { if(compactMode) { compactPage(); return; } if(reservationMode) { stack.length=0; reservation(); } else selectCategory(0); }
 function reservation() {
  const ckzNub=[2,3,null,5,1,6,4,7,8], ckzPro=[3,null,4,6,2,7,5,8,9], vnlNub=[4,null,2,6,3,7,5,8,9], vnlPro=[5,6,null,7,4,8,6,9,10]; // Illustrative preview data, not real map ratings.
  const items=maps.map(([name,id],i)=>({...item(name,'作者信息不可用 · '+name,()=>{
   toast('已预定 '+name+'，使用 !rtv 同意换图'); $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
  }), map:true, ckzNub:ckzNub[i], ckzPro:ckzPro[i], vnlNub:vnlNub[i], vnlPro:vnlPro[i], workshopId:id}));
  push('预定下一张地图','点击地图即可预定。预定后，玩家使用 !rtv 同意换图。',items,'map-picker');
+}
+
+// Sample data only. Compact layouts use hold-E mouse interaction.
+const english = new URLSearchParams(location.search).get('lang')==='en';
+let compactMaps=maps.map(([name,id],i)=>({
+ name,id,ckz:[1,2,4,4,5,3,null,6,7][i],vnl:[2,4,5,3,6,1,8,null,7][i],votes:[2,1,0,3,1,0,0,0,0][i]
+})).filter(map=>!prefixMode || map.name.toLowerCase().includes(prefix.toLowerCase()) || map.id===prefix);
+if(prefixMode && new URLSearchParams(location.search).get('sample')==='duplicates') {
+ compactMaps=Array.from({length:23},(_,i)=>({
+  ...compactMaps[i%compactMaps.length], name:prefix, imageId:maps[i%maps.length][1],
+  id:i===0?'3636272568':String(3900000000+i), ckz:i===0?1:null, vnl:i===0?2:null
+ }));
+}
+const keep={name:english?'Keep current map':'保持当前地图',votes:1};
+const compactPages=Math.ceil(compactMaps.length/5);
+let compactIndex=0, voteClock=58, voteInterval=null;
+function tierClass(t) { if(t==null) return ''; if(t<=2) return 'tier-green'; if(t===3) return 'tier-lime'; if(t===4) return 'tier-amber'; if(t===5) return 'tier-orange'; return 'tier-red'; }
+function compactPage() {
+ clearInterval(voteInterval); voteClock=58; compactIndex=0;
+ if(!compactMaps.length) { closeCompact(); toast((english?'No maps found: ':'未找到地图：')+prefix); return; }
+ $('sw_root').className='map-vote'; $('reopen').style.display='none';
+ $('sw_root').classList.toggle('single-page',compactPages===1);
+ for(const id of ['sw_sidebar','sw_comment','sw_home','sw_back']) $(id).classList.add('hidden');
+ $('sw_vote_heading').classList.remove('hidden');
+ for(const id of ['sw_vote_timer_box','sw_keep']) $(id).classList.toggle('hidden',prefixMode);
+ if(prefixMode) {
+  text('sw_vote_eyebrow',forceMode?(english?'ADMIN · FORCE MAP CHANGE':'管理员 · 强制换图'):(english?'MAP RESERVATION':'地图预定'));
+  text('sw_vote_title',prefix+' · '+(english?'Matches: '+compactMaps.length:'匹配 '+compactMaps.length+' 张地图'));
+  text('sw_footer',forceMode?(english?'Hold and click to change now':'按住并点击立即换图'):(english?'Hold and click to reserve':'按住并点击地图预定'));
+ } else {
+  text('sw_vote_eyebrow',english?'MAP VOTE':'地图投票'); text('sw_vote_title',english?'Pick the next map':'选择下一张地图');
+  text('sw_footer',english?'Hold and click to vote':'按住并点击选项投票');
+ }
+ text('sw_close_text','×'); text('sw_prev_text','‹'); text('sw_next_text','›');
+ text('sw_keep_text',keep.name); text('sw_keep_hint',english?'Time limit stays the same':'继续游玩，剩余时间不变');
+ $('sw_prev').onclick=()=>{compactIndex--;drawCompactCard();};
+ $('sw_next').onclick=()=>{compactIndex++;drawCompactCard();};
+ $('sw_keep').onclick=()=>selectCompactMap(keep);
+ $('sw_close').onclick=closeCompact;
+ drawCompactCard();
+ if(voteMode) voteInterval=setInterval(()=>{voteClock--;drawVoteClock();if(voteClock<=0) closeCompact();},1000);
+}
+function drawVoteClock() {
+ text('sw_vote_timer',Math.floor(voteClock/60)+':'+String(voteClock%60).padStart(2,'0'));
+}
+function drawCompactCard() {
+ const total=compactMaps.reduce((sum,v)=>sum+v.votes,keep.votes);
+ function stats(id,v) {
+  text(id+'_votes',v.votes);
+  text(id+'_percent',(total?Math.round(v.votes*100/total):0)+'%');
+ }
+ if(voteMode) { stats('sw_keep',keep); drawVoteClock(); }
+ text('sw_page',(compactIndex+1)+' / '+compactPages);
+ for(const [id,off] of [['sw_prev',compactIndex===0],['sw_next',compactIndex===compactPages-1]]) {
+  $(id).disabled=off; $(id).classList.toggle('disabled',off);
+ }
+ for(let i=0;i<5;i++) {
+  const id='sw_item'+i, row=$(id), v=compactMaps[compactIndex*5+i];
+  row.classList.toggle('hidden',!v); row.disabled=!v;
+  if(!v) continue;
+  $(id+'_vote_stat').classList.toggle('hidden',prefixMode);
+  for(const suffix of ['thumbnail','vote_meta']) $(id+'_'+suffix).classList.remove('hidden');
+  $(id+'_artwork').className='map-artwork '+(thumbnailClasses[v.imageId||v.id]||'');
+  text(id+'_no_image',english?'No preview':'暂无图片'); text(id+'_text',v.name); if(voteMode) stats(id,v);
+  for(const [suffix,tier,label] of [['ckz_badge',v.ckz,'CKZ NUB '],['vnl_badge',v.vnl,'VNL NUB ']]) {
+   const badge=$(id+'_'+suffix); badge.className=('vote-tier '+tierClass(tier)).trim(); badge.textContent=label+(tier==null?'T?':'T'+tier);
+  }
+  if(prefixMode) {
+   const listed=compactIndex===0 && i===0;
+   const source=$(id+'_source');
+   source.className='vote-tier search-source'+(listed?' listed':'');
+   source.textContent=listed?(english?'Listed':'已收录'):(english?'Workshop':'创意工坊');
+   text(id+'_comment','ID '+v.id+' · '+(english?'By ':'作者 ')+['Lumen','North', '澄空', 'Eastwind', 'Sora'][i]);
+  }
+  row.onclick=()=>selectCompactMap(v);
+ }
+}
+function closeCompact() {
+ clearInterval(voteInterval);
+ $('sw_root').classList.remove('vote-active');
+ $('sw_root').classList.add('hidden'); $('reopen').style.display='block';
+}
+function selectCompactMap(choice) {
+ if(!$('sw_root').classList.contains('vote-active')) return;
+ closeCompact();
+ const message=forceMode?(english?'Changing map to ':'正在切换到 '):prefixMode?(english?'Reserved ':'已预定 '):(english?'You voted for ':'已投票给 ');
+ toast(message+choice.name);
+}
+if(compactMode) {
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.menu-box') && !$('sw_root').classList.contains('vote-active')) event.stopPropagation();
+ },true);
+ window.addEventListener('keydown',event=>{
+  if(event.code==='KeyE' && !event.repeat && !$('sw_root').classList.contains('hidden')) $('sw_root').classList.add('vote-active');
+ });
+ window.addEventListener('keyup',event=>{if(event.code==='KeyE') $('sw_root').classList.remove('vote-active');});
+ window.addEventListener('blur',()=>$('sw_root').classList.remove('vote-active'));
 }
 function players() { push('玩家操作','选择在线玩家进行管理或观战。受保护的玩家仅可观战。',people.map((name,i)=>item(name+' ['+(i%2?'CT':'SPEC')+']',i===0?'目标受免疫等级保护。':'#'+i+'  ·  7656119800000000'+i,()=>actions(name),false,i===0))); }
 function actions(name) { push('操作: '+name,'当前目标 · '+name,[
@@ -174,14 +297,31 @@ $('sw_prev').onclick=()=>{stack.at(-1).page--;render();}; $('sw_next').onclick=(
 $('sw_back').onclick=()=>{stack.pop();render();};
 $('sw_close').onclick=()=>{$('sw_root').classList.add('hidden');$('reopen').style.display='block';};
 $('reopen').onclick=()=>{$('reopen').style.display='none';home();};
-function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
+function resize(){
+ if(compactMode) {
+  const scale=innerHeight/1080;
+  $('stage').style.width=(innerWidth/scale)+'px';
+  $('stage').style.transform='scale('+scale+')'; return;
+ }
+ const scale=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+scale+')';$('stage').style.left=(innerWidth-1920*scale)/2+'px';$('stage').style.top=(innerHeight-1080*scale)/2+'px';}
 window.addEventListener('resize',resize);home();resize();
+if(forceMode) {
+ document.querySelector('.preview-note').textContent='!map '+prefix+(english?' · Sample data · Hold E and click to change now':' · 示例数据 · 按住 E 并点击立即换图');
+ text('reopen',english?'Reopen !map':'重新打开 !map');
+} else if(prefixMode) {
+ document.querySelector('.preview-note').textContent='!yd '+prefix+(english?' · Sample data · Hold E and click to reserve':' · 示例数据 · 按住 E 并点击地图预定');
+ text('reopen',english?'Reopen !yd':'重新打开 !yd');
+}
 '''
 script += "\nif(reservationMode) { document.querySelector('.preview-note').textContent='地图预定预览 · 等级为示例数据 · 游戏内使用 !yd 打开'; text('reopen','重新打开 !yd'); }\n"
+script += "\nif(voteMode) { document.querySelector('.preview-note').textContent=english?'RTV preview · Sample data · Hold E and click to vote':'RTV 选票预览 · 示例数据 · 按住 E 并点击选项投票'; text('reopen',english?'Reopen !rtv':'重新打开 !rtv'); }\n"
 output = '<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWS2 HUD · 交互预览</title><style>'+css+'\n'+adapter+'</style><div id="stage"><div class="game"></div><div class="preview-label">SWS2 / CUSTOM HUD</div>'+body+'<div class="preview-note">界面交互预览 · 示例数据 · 游戏内使用 !admin 打开</div><div id="toast" role="status"></div><button id="reopen">重新打开 !admin</button></div><script>'+script+'</script></html>'
 (ROOT/'preview').mkdir(exist_ok=True)
 (ROOT/'preview/index.html').write_text(output)
 (ROOT/'preview/reservation.html').write_text(output.replace(
     "const reservationMode = new URLSearchParams(location.search).get('menu')==='reservation';",
     'const reservationMode = true;'))
-print('Generated preview/index.html and preview/reservation.html from Panorama XML and CSS')
+(ROOT/'preview/rtv-vote.html').write_text(output.replace(
+    "const voteMode = new URLSearchParams(location.search).get('menu')==='rtv';",
+    'const voteMode = true;'))
+print('Generated preview/index.html, preview/reservation.html and preview/rtv-vote.html from Panorama XML and CSS')

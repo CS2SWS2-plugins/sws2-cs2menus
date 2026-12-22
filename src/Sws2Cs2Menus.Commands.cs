@@ -19,6 +19,7 @@ public partial class Sws2Cs2Menus
     {
         if (context.IsSentByPlayer) return;
         CheckHudResources();
+        context.Reply($"[sws2-cs2menus] WorkshopPreviewFallback={_config.Menu.WorkshopPreviewFallback}, previewLayoutReady={HudLayoutMenuService.HasPreviewLayout(Core)}");
         context.Reply($"[sws2-cs2menus] {_hudAddon.Status}; renderer={(_menus.UsesHud ? "hudlayout" : "classic")}");
         context.Reply($"[sws2-cs2menus] mm_extra_addons={Core.ConVar.FindAsString("mm_extra_addons")?.ValueAsString ?? "<unavailable>"}; layout={_config.Menu.HudLayoutPath}; layoutReady={HudLayoutMenuService.IsLayoutAvailable(Core, _config)}");
     }

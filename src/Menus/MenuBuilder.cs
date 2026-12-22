@@ -5,12 +5,7 @@ namespace Sws2Cs2Menus.Menus;
 internal sealed class MenuBuilder : IMenuBuilder
 {
     private readonly List<IMenuOptionDefinition> _options = [];
-    private readonly int _defaultPageSize;
-    private readonly bool _defaultShowBack;
-    private readonly bool _defaultShowClose;
-    private readonly bool _defaultCloseOnSelect;
-
-    private string _id = $"menu-{Guid.NewGuid():N}"[..13];
+    private string? _id;
     private readonly string _title;
     private string? _comment;
     private MenuLayout _layout;
@@ -29,15 +24,10 @@ internal sealed class MenuBuilder : IMenuBuilder
         bool defaultCloseOnSelect)
     {
         _title = string.IsNullOrWhiteSpace(title) ? "Menu" : title;
-        _defaultPageSize = Math.Clamp(defaultPageSize, 1, MenuServiceConstants.DefaultPageSize);
-        _defaultShowBack = defaultShowBack;
-        _defaultShowClose = defaultShowClose;
-        _defaultCloseOnSelect = defaultCloseOnSelect;
-
-        _pageSize = _defaultPageSize;
-        _showBack = _defaultShowBack;
-        _showClose = _defaultShowClose;
-        _closeOnSelect = _defaultCloseOnSelect;
+        _pageSize = Math.Clamp(defaultPageSize, 1, MenuServiceConstants.DefaultPageSize);
+        _showBack = defaultShowBack;
+        _showClose = defaultShowClose;
+        _closeOnSelect = defaultCloseOnSelect;
     }
 
     public IMenuBuilder Id(string id)
@@ -145,11 +135,11 @@ internal sealed class MenuBuilder : IMenuBuilder
     {
         return new MenuDefinition
         {
-            Id = _id,
+            Id = _id ??= $"menu-{Guid.NewGuid():N}"[..13],
             Title = _title,
             Comment = _comment,
             Layout = _layout,
-            PageSize = Math.Clamp(_pageSize, 1, MenuServiceConstants.DefaultPageSize),
+            PageSize = _pageSize,
             Permission = _permission,
             ShowBack = _showBack,
             ShowClose = _showClose,
@@ -162,7 +152,7 @@ internal sealed class MenuBuilder : IMenuBuilder
 
 internal sealed class MenuOptionBuilder : IMenuOptionBuilder
 {
-    private string _id = $"option-{Guid.NewGuid():N}"[..15];
+    private string? _id;
     private string _text = string.Empty;
     private string? _comment;
     private string? _imageUrl;
@@ -251,7 +241,7 @@ internal sealed class MenuOptionBuilder : IMenuOptionBuilder
     {
         return new MenuOptionDefinition
         {
-            Id = _id,
+            Id = _id ??= $"option-{Guid.NewGuid():N}"[..15],
             Text = string.IsNullOrWhiteSpace(_text) ? _id : _text,
             Comment = _comment,
             ImageUrl = _imageUrl,

@@ -16,6 +16,8 @@
       // Empty uses resources/hud-addon.json from the plugin package.
       "HudLayoutWorkshopId": "",
       "AutoMountHudAddon": true,
+      // Only request Steam pictures missing from the mounted HUD. Requires workshop_previews_v3.css.
+      "WorkshopPreviewFallback": true,
       "Colors": {
         "Title": "#70E0C4",
         "Comment": "#91A8B5",

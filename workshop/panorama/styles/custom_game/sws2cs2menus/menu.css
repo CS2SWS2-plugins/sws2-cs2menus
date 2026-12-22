@@ -103,3 +103,95 @@ Label { font-family: "Stratum2", "Noto Sans CJK SC", "Microsoft YaHei", sans-ser
 .map-tier { width: fill-parent-flow(1); margin: 2px 4px; padding: 3px 8px; border: 1px solid #98c8bc30; border-radius: 3px; color: #a8c4ba; font-size: 12px; text-align: center; white-space: nowrap; }
 
 .sidebar.map-picker .menu-box { width: 1160px; }
+
+/* RTV occupies the left edge of the 1080-high canvas. Five maps and the
+   pinned keep-current option fit between the radar and the chat. */
+.map-vote .menu-box {
+    width: 400px; height: fit-children; horizontal-align: left; margin-left: 24px;
+    background-color: #161619c2; border: 1px solid #ffffff30; border-radius: 12px;
+    box-shadow: fill #00000020 0px 3px 12px 0px; overflow: clip;
+}
+.map-vote .window-header {
+    height: 64px; padding: 0px 12px 0px 18px; border-bottom: 1px solid #ffffff30;
+}
+.map-vote .window-title, .map-vote .operator { visibility: collapse; }
+.vote-heading { width: fill-parent-flow(1); vertical-align: center; flow-children: down; }
+.vote-eyebrow { width: 100%; color: #c6c6c6; font-size: 11px; font-weight: bold; letter-spacing: 1.2px; }
+.vote-title { width: 100%; margin-top: 3px; color: #f3f4f5; font-size: 16px; font-weight: bold; white-space: nowrap; text-overflow: ellipsis; }
+.vote-timer {
+    height: 30px; padding: 0px 11px; vertical-align: center;
+    flow-children: right; border-radius: 15px; background-color: #ffffff28;
+}
+.vote-clock {
+    width: 13px; height: 13px; vertical-align: center; margin-right: 7px;
+    border: 2px solid #ffffffaa; border-radius: 50%;
+}
+.clock-minute { width: 1px; height: 4px; margin-top: 1px; horizontal-align: center; background-color: #ffffffcc; }
+.clock-hour { width: 4px; height: 1px; margin-left: 4px; margin-top: 5px; background-color: #ffffffcc; transform: rotateZ(30deg); }
+.vote-timer-text { vertical-align: center; color: #f0f1f2; font-size: 14px; font-weight: bold; }
+.map-vote .close-btn { width: 24px; height: 26px; margin-left: 6px; border: 0px solid #ffffff00; border-radius: 6px; }
+.map-vote .close-btn Label { color: #ffffffad; font-size: 18px; }
+.map-vote .close-btn:hover { background-color: #ffffff24; }
+.map-vote .panes, .map-vote .workspace, .map-vote .content, .map-vote .menu-items {
+    width: 100%; height: fit-children; flow-children: down;
+}
+.map-vote .content { padding: 12px 12px 4px 12px; }
+.map-vote .menu-items { padding-top: 0px; }
+.map-vote .breadcrumb, .map-vote .heading, .map-vote .menu-comment, .map-vote .section-label { visibility: collapse; }
+.map-vote .item {
+    width: 100%; height: 60px; margin-bottom: 8px; padding: 0px 13px 0px 7px;
+    border-radius: 8px; border: 1px solid #ffffff00; background-color: #ffffff1b;
+}
+.map-vote.vote-active .item:hover { border: 1px solid #ffffff64; background-color: #ffffff32; }
+.map-vote.vote-active .item:active { border: 1px solid #98e3ba; background-color: #8bdcb24d; }
+.map-vote .map-thumbnail {
+    width: 80px; height: 45px; margin-right: 12px; vertical-align: center;
+    background-color: #191b1f80; border-radius: 5px; overflow: clip;
+}
+.map-vote .no-image { color: #c0c3c6; font-size: 11px; }
+.map-vote .item-text {
+    width: 100%; font-family: "Consolas", "Noto Sans Mono CJK SC", monospace;
+    color: #f0f2f4; font-size: 14px; font-weight: normal; white-space: nowrap; text-overflow: ellipsis;
+}
+.map-vote .item-comment { margin-top: 2px; font-size: 12px; color: #b9c6cf; }
+.map-vote .search-source { margin-right: 0px; color: #b7d9ff; background-color: #254566a8; border: 1px solid #8dbdf858; }
+.map-vote .search-source.listed { color: #a2e5c7; background-color: #184538a8; border: 1px solid #71d8af58; }
+.map-vote .map-tiers, .map-vote .item-action { visibility: collapse; }
+.vote-meta { width: 100%; margin-top: 4px; flow-children: right; }
+.vote-tier {
+    margin-right: 6px; padding: 2px 6px; vertical-align: center; white-space: nowrap;
+    border: 1px solid #ffffff33; border-radius: 4px; background-color: #161b2266;
+    color: #d3d5d8; font-size: 11px; font-weight: bold;
+}
+.vote-tier.tier-green { border: 1px solid #79c86a55; background-color: #234d25a8; color: #a4e59b; }
+.vote-tier.tier-lime { border: 1px solid #b7d86455; background-color: #384414b0; color: #d2e889; }
+.vote-tier.tier-amber { border: 1px solid #ffbd2066; background-color: #5e480cb0; color: #ffda68; }
+.vote-tier.tier-orange { border: 1px solid #f29c465e; background-color: #5b360db0; color: #ffb96e; }
+.vote-tier.tier-red { border: 1px solid #ff826b66; background-color: #632524b0; color: #ffa596; }
+.vote-stat { width: 38px; margin-left: 6px; vertical-align: center; flow-children: down; }
+.vote-count { width: 100%; text-align: right; color: #f4f6f7; font-size: 18px; font-weight: bold; }
+.vote-percent { width: 100%; margin-top: 2px; text-align: right; color: #dfdfdf; font-size: 12px; }
+.map-vote .keep-thumbnail { background-color: #ffffff22; }
+.keep-thumbnail .vote-clock { width: 19px; height: 19px; horizontal-align: center; margin-right: 0px; }
+.keep-thumbnail .clock-minute { height: 6px; margin-top: 2px; }
+.keep-thumbnail .clock-hour { width: 6px; margin-left: 7px; margin-top: 9px; }
+.keep-title, .keep-hint { width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+.keep-title { font-size: 14px; font-weight: bold; color: #f0f2f4; }
+.keep-hint { font-size: 12px; margin-top: 5px; color: #dadcde; }
+.map-vote .menu-footer { height: 46px; padding: 0px 16px 0px 18px; border-top: 1px solid #ffffff30; }
+.vote-key { visibility: collapse; }
+.map-vote .vote-key {
+    visibility: visible; vertical-align: center; width: 26px; height: 26px; margin-right: 10px;
+    border: 1px solid #ffffff48; border-radius: 5px; background-color: #ffffff38;
+}
+.vote-key Label { horizontal-align: center; vertical-align: center; color: #f2f3f4; font-size: 13px; font-weight: bold; }
+.map-vote.vote-active .vote-key { border: 1px solid #a8ebc2; background-color: #479868a6; }
+.map-vote .footer-text { color: #e2e3e4; font-size: 12px; margin-right: 6px; }
+.map-vote .page-btn {
+    width: 28px; height: 26px; padding: 0px; border: 1px solid #ffffff18;
+    border-radius: 5px; background-color: #ffffff14;
+}
+.map-vote .page-btn Label { color: #ededed; font-size: 19px; }
+.map-vote .page-btn:hover { background-color: #ffffff30; }
+.map-vote .page-text { width: 60px; color: #dedfe0; font-size: 12px; }
+.map-vote.single-page .page-btn, .map-vote.single-page .page-text { visibility: collapse; }

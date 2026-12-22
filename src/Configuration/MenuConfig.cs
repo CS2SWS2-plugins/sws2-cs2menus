@@ -53,6 +53,9 @@ public sealed class MenuDefaults
     /// <summary>Append the configured or packaged HUD addon through MultiAddonManager.</summary>
     public bool AutoMountHudAddon { get; set; } = true;
 
+    /// <summary>Fetch Steam previews for visible Workshop maps without a mounted screenshot.</summary>
+    public bool WorkshopPreviewFallback { get; set; } = true;
+
     /// <summary>Color settings shared by all menus.</summary>
     public MenuColors Colors { get; set; } = new();
 

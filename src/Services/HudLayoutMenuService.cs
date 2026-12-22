@@ -1,12 +1,13 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.EntitySystem;
 using SwiftlyS2.Shared.Events;
 using SwiftlyS2.Shared.Players;
 using SwiftlyS2.Shared.SchemaDefinitions;
+using SwiftlyS2.Shared.Translation;
 using Sws2Cs2Menus.Configuration;
 using Sws2Cs2Menus.Contracts;
-using Sws2Cs2Menus.Menus;
 
 namespace Sws2Cs2Menus.Services;
 
@@ -14,15 +15,23 @@ namespace Sws2Cs2Menus.Services;
 /// Renders menus through a player-owned custom_hud_layout entity.
 /// The companion Panorama addon supplies the panel ids and CSS.
 /// </summary>
-internal sealed class HudLayoutMenuService : IMenuBackend
+internal sealed partial class HudLayoutMenuService : MenuBackend
 {
-    private const int ItemSlots = 5;
+    private const int ItemSlots = HudMenuFrame.ItemSlots;
+    private static readonly string[] TierClasses =
+        ["tier-green", "tier-lime", "tier-amber", "tier-orange", "tier-red"];
 
     // Panels whose "hidden"/"disabled" class is driven by the server. They are reset right after
     // spawn, so the layout may start either visible or collapsed without changing the result.
     private static readonly string[] PanelIds =
     [
         "sw_root",
+        "sw_vote_heading",
+        "sw_vote_timer_box",
+        "sw_vote_eyebrow",
+        "sw_vote_title",
+        "sw_vote_timer",
+        "sw_keep",
         "sw_comment",
         "sw_prev",
         "sw_next",
@@ -35,25 +44,23 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_comment"),
         .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_thumbnail"),
         .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_tiers"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_vote_meta"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_ckz_badge"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_vnl_badge"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_vote_stat"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_votes"),
+        .. Enumerable.Range(0, ItemSlots).Select(i => $"sw_item{i}_percent"),
     ];
 
     private static readonly string[] ResetClassNames =
-        ["hidden", "disabled", "destructive", "selected", "sidebar", "sidebar-empty", "confirmation", "map-picker", "map-row", "menu-refresh-a", "menu-refresh-b"];
-
-    private sealed class MenuFrame
-    {
-        public required IMenuDefinition Menu { get; init; }
-
-        public int Page { get; set; }
-
-        public IMenuOptionDefinition[] PageItems { get; set; } = [];
-    }
+        ["hidden", "disabled", "destructive", "selected", "vote-active", "sidebar", "sidebar-empty", "confirmation", "map-picker", "map-vote", "single-page", "map-row", "menu-refresh-a", "menu-refresh-b",
+            "tier-green", "tier-lime", "tier-amber", "tier-orange", "tier-red"];
 
     private sealed class PlayerSession
     {
         public required IPlayer Player { get; init; }
 
-        public List<MenuFrame> Stack { get; } = [];
+        public List<HudMenuFrame> Stack { get; } = [];
 
         public CCSCustomHudLayout? Entity { get; set; }
 
@@ -61,7 +68,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         public HashSet<string> Classes { get; } = new(StringComparer.Ordinal);
 
-        public bool InputCapture { get; set; }
+        public bool? InputCapture { get; set; }
 
         public bool Busy { get; set; }
 
@@ -72,33 +79,27 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         public string? ActiveCategoryId { get; set; }
 
         public string?[] ThumbnailClasses { get; } = new string?[ItemSlots];
+
+        public bool PreviewScheduled { get; set; }
+
+        public PreviewSlot[] Previews { get; } = Enumerable.Range(0, ItemSlots).Select(_ => new PreviewSlot()).ToArray();
     }
 
-    private readonly ISwiftlyCore _core;
-    private readonly ILogger _logger;
     private readonly object _sync = new();
     private readonly Dictionary<int, PlayerSession> _sessions = [];
 
-    private MenuConfig _config;
-    private volatile bool _available;
     private bool _disposed;
 
-    public HudLayoutMenuService(ISwiftlyCore core, MenuConfig config)
+    public HudLayoutMenuService(ISwiftlyCore core, MenuConfig config) : base(core, config)
     {
-        _core = core;
-        _logger = core.Logger;
-        _config = config;
-        _available = true;
+        _previews = new WorkshopPreviewCache(_logger);
 
         _core.Event.OnCustomHudClicked += OnCustomHudClicked;
+        _core.Event.OnClientKeyStateChanged += OnClientKeyStateChanged;
         _core.Event.OnClientPutInServer += OnClientPutInServer;
     }
 
-    public bool IsAvailable => _available;
-
-    public event EventHandler<MenuSessionEventArgs>? MenuOpened;
-
-    public event EventHandler<MenuSessionEventArgs>? MenuClosed;
+    public override bool IsCustomHudAvailable => _available && IsLayoutAvailable(_core, _config);
 
     public static bool IsLayoutAvailable(ISwiftlyCore core, MenuConfig config)
     {
@@ -120,38 +121,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void ApplyConfig(MenuConfig config)
-    {
-        _config = config;
-    }
-
-    public IMenuBuilder CreateMenu(string title)
-    {
-        var menu = _config.Menu;
-        return new MenuBuilder(
-            title,
-            menu.DefaultPageSize,
-            menu.ShowBack,
-            menu.ShowClose,
-            menu.CloseOnSelect);
-    }
-
-    public MenuOpenResult Open(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: false);
-    }
-
-    public MenuOpenResult OpenSubMenu(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: true);
-    }
-
-    public MenuOpenResult ReplaceCurrent(IPlayer player, IMenuDefinition menu)
-    {
-        return OpenInternal(player, menu, push: true, replaceCurrent: true);
-    }
-
-    public bool Back(IPlayer player)
+    public override bool Back(IPlayer player)
     {
         lock (_sync)
         {
@@ -175,7 +145,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public bool Close(IPlayer player)
+    public override bool Close(IPlayer player)
     {
         lock (_sync)
         {
@@ -189,7 +159,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public bool IsOpen(IPlayer player)
+    public override bool IsOpen(IPlayer player)
     {
         lock (_sync)
         {
@@ -199,7 +169,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public IMenuDefinition? GetCurrentMenu(IPlayer player)
+    public override IMenuDefinition? GetCurrentMenu(IPlayer player)
     {
         lock (_sync)
         {
@@ -209,7 +179,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public IReadOnlyList<IMenuDefinition> GetNavigationStack(IPlayer player)
+    public override IReadOnlyList<IMenuDefinition> GetNavigationStack(IPlayer player)
     {
         lock (_sync)
         {
@@ -219,12 +189,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void CloseAll()
-    {
-        ClearSessions(MenuCloseReason.Closed);
-    }
-
-    public void Shutdown(MenuCloseReason reason)
+    public override void Shutdown(MenuCloseReason reason)
     {
         lock (_sync)
         {
@@ -233,7 +198,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void ClearSessions(MenuCloseReason reason)
+    public override void ClearSessions(MenuCloseReason reason)
     {
         lock (_sync)
         {
@@ -241,7 +206,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void CleanupPlayer(int playerId, MenuCloseReason reason = MenuCloseReason.Disconnected)
+    public override void CleanupPlayer(int playerId, MenuCloseReason reason = MenuCloseReason.Disconnected)
     {
         lock (_sync)
         {
@@ -252,7 +217,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void OnPlayerJoined(IPlayer player)
+    public override void OnPlayerJoined(IPlayer player)
     {
         lock (_sync)
         {
@@ -266,7 +231,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         if (_disposed)
         {
@@ -275,8 +240,10 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         _disposed = true;
         _available = false;
+        _previews.Dispose();
 
         _core.Event.OnCustomHudClicked -= OnCustomHudClicked;
+        _core.Event.OnClientKeyStateChanged -= OnClientKeyStateChanged;
         _core.Event.OnClientPutInServer -= OnClientPutInServer;
 
         lock (_sync)
@@ -285,28 +252,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    private MenuOpenResult OpenInternal(IPlayer player, IMenuDefinition menu, bool push, bool replaceCurrent = false)
+    protected override MenuOpenResult OpenCore(IPlayer player, IMenuDefinition menu, bool push, bool replaceCurrent)
     {
-        if (!_available)
-        {
-            return MenuOpenResult.Unavailable;
-        }
-
-        if (!IsUsablePlayer(player))
-        {
-            return MenuOpenResult.InvalidPlayer;
-        }
-
-        if (!HasPermission(player, menu.Permission))
-        {
-            return MenuOpenResult.NoPermission;
-        }
-
-        if (GetVisibleOptions(player, menu).Count == 0)
-        {
-            return MenuOpenResult.NoOptions;
-        }
-
         lock (_sync)
         {
             var hasSession = _sessions.TryGetValue(player.PlayerID, out var session);
@@ -322,14 +269,17 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                 _sessions[player.PlayerID] = session;
             }
 
+            var frame = new HudMenuFrame(menu);
+            var animate = true;
             if (replaceCurrent && session!.Stack.Count > 0)
             {
-                var previous = session.Stack[^1].Menu;
+                var previous = session.Stack[^1];
+                animate = !frame.RestoreFrom(previous);
                 session.Stack.RemoveAt(session.Stack.Count - 1);
-                InvokeClosed(previous, player, MenuCloseReason.Replaced);
-                RaiseMenuClosed(player, previous, MenuCloseReason.Replaced);
+                InvokeClosed(previous.Menu, player, MenuCloseReason.Replaced);
+                RaiseMenuClosed(player, previous.Menu, MenuCloseReason.Replaced);
             }
-            session!.Stack.Add(new MenuFrame { Menu = menu });
+            session!.Stack.Add(frame);
 
             if (!EnsureEntityLocked(session))
             {
@@ -337,7 +287,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                 return MenuOpenResult.Unavailable;
             }
 
-            RenderLocked(session);
+            RenderLocked(session, animate);
             RaiseMenuOpened(player, menu);
             if (session.Stack.Count == 1 && menu.Layout == MenuLayout.Sidebar)
             {
@@ -390,7 +340,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
             session.Variables.Clear();
             session.Classes.Clear();
             Array.Clear(session.ThumbnailClasses);
-            session.InputCapture = false;
+            for (var i = 0; i < ItemSlots; i++) session.Previews[i] = new PreviewSlot();
+            session.InputCapture = null;
 
             ResetClassesLocked(session, entity);
 
@@ -414,7 +365,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
     }
 
-    private void RenderLocked(PlayerSession session)
+    private void RenderLocked(PlayerSession session, bool animate = true)
     {
         if (!_available || session.Stack.Count == 0)
         {
@@ -436,30 +387,32 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         var frame = session.Stack[^1];
         var menu = frame.Menu;
-        var visibleOptions = GetVisibleOptions(player, menu);
+        var visibleOptions = _core.VisibleOptions(player, menu);
         if (visibleOptions.Count == 0)
         {
             CloseSessionLocked(session, MenuCloseReason.PermissionDenied);
             return;
         }
 
-        var pageSize = GetPageSize(menu);
-        var pageCount = Math.Max(1, (visibleOptions.Count + pageSize - 1) / pageSize);
-        frame.Page = Math.Clamp(frame.Page, 0, pageCount - 1);
-
+        var mapPicker = menu.Layout == MenuLayout.MapPicker;
+        var mapVote = menu.Layout == MenuLayout.MapVote;
+        var (eyebrowKey, footerKey) = menu.Layout switch
+        {
+            MenuLayout.MapPrefixPicker => ("cs2menus.hud.reserve.eyebrow", "cs2menus.hud.reserve.footer"),
+            MenuLayout.MapChangePicker => ("cs2menus.hud.change.eyebrow", "cs2menus.hud.change.footer"),
+            _ => ("cs2menus.hud.vote.eyebrow", "cs2menus.hud.vote.footer")
+        };
+        var compact = frame.IsCompactMapMenu;
+        frame.Populate(visibleOptions);
         var localizer = _core.Translation.GetPlayerLocalizer(player);
-        var pageItems = visibleOptions
-            .Skip(frame.Page * pageSize)
-            .Take(pageSize)
-            .ToArray();
-        frame.PageItems = pageItems;
+        var pageItems = frame.PageItems;
 
         var sidebar = session.Stack[0].Menu.Layout == MenuLayout.Sidebar;
         SetClassLocked(session, "sw_root", "sidebar", sidebar);
         SetClassLocked(session, "sw_root", "sidebar-empty", sidebar && session.Stack.Count == 1);
         SetClassLocked(session, "sw_sidebar", "hidden", !sidebar);
         session.Categories = sidebar
-            ? GetVisibleOptions(player, session.Stack[0].Menu).Take(ItemSlots).ToArray()
+            ? _core.VisibleOptions(player, session.Stack[0].Menu).Take(ItemSlots).ToArray()
             : [];
         SetTextLocked(session, "sw_navigation", localizer["cs2menus.hud.navigation"]);
         SetTextLocked(session, "sw_sidebar_hint", localizer["cs2menus.hud.navigation_hint"]);
@@ -476,29 +429,43 @@ internal sealed class HudLayoutMenuService : IMenuBackend
             }
         }
         SetClassLocked(session, "sw_root", "confirmation", menu.Layout == MenuLayout.Confirmation);
-        var mapPicker = menu.Layout == MenuLayout.MapPicker;
         SetClassLocked(session, "sw_root", "map-picker", mapPicker);
+        SetClassLocked(session, "sw_root", "map-vote", compact);
+        SetClassLocked(session, "sw_root", "single-page", frame.PageCount <= 1);
+        SetClassLocked(session, "sw_vote_heading", "hidden", !compact);
+        SetClassLocked(session, "sw_vote_timer_box", "hidden", !mapVote);
+        SetClassLocked(session, "sw_keep", "hidden", frame.KeepOption is null);
+        if (frame.KeepOption is { } pinned)
+        {
+            SetClassLocked(session, "sw_keep", "disabled", !pinned.Enabled);
+            SetTextLocked(session, "sw_keep_text", pinned.Text);
+            SetTextLocked(session, "sw_keep_hint", pinned.Comment ?? string.Empty);
+            SetVoteStatsLocked(session, "sw_keep", pinned.Tag as MapMenuOptionAppearance);
+        }
         SetTextLocked(session, "sw_brand", sidebar || mapPicker ? session.Stack[0].Menu.Title : localizer["cs2menus.hud.brand"]);
         SetTextLocked(session, "sw_operator", player.Name);
         SetTextLocked(session, "sw_context", string.Join("  /  ", session.Stack.TakeLast(3).Select(item => item.Menu.Title)));
         SetTextLocked(session, "sw_title", menu.Title);
-        SetTextLocked(session, "sw_page", $"{frame.Page + 1} / {pageCount}");
+        SetTextLocked(session, "sw_vote_eyebrow", localizer[eyebrowKey]);
+        SetTextLocked(session, "sw_vote_title", menu.Title);
+        SetTextLocked(session, "sw_vote_timer", menu.Comment ?? string.Empty);
+        SetTextLocked(session, "sw_page", $"{frame.Page + 1} / {frame.PageCount}");
         SetTextLocked(session, "sw_count", localizer["cs2menus.hud.count", visibleOptions.Count]);
         SetTextLocked(session, "sw_section", localizer[menu.Layout == MenuLayout.Confirmation
             ? "cs2menus.hud.confirmation" : mapPicker ? "cs2menus.hud.maps" : "cs2menus.hud.section"]);
         SetTextLocked(session, "sw_comment_text", menu.Comment ?? string.Empty);
-        SetTextLocked(session, "sw_footer", localizer["cs2menus.hud.footer"]);
+        SetTextLocked(session, "sw_footer", localizer[compact ? footerKey : "cs2menus.hud.footer"]);
         SetTextLocked(session, "sw_back_text", KeepOnOneLine(localizer["cs2menus.hud.back"]));
         SetTextLocked(session, "sw_home_text", localizer["cs2menus.hud.home"]);
-        SetTextLocked(session, "sw_close_text", localizer["cs2menus.hud.close"]);
-        SetTextLocked(session, "sw_prev_text", localizer["cs2menus.hud.previous"]);
-        SetTextLocked(session, "sw_next_text", localizer["cs2menus.hud.next"]);
-        SetClassLocked(session, "sw_comment", "hidden", string.IsNullOrWhiteSpace(menu.Comment));
+        SetTextLocked(session, "sw_close_text", compact ? "×" : localizer["cs2menus.hud.close"]);
+        SetTextLocked(session, "sw_prev_text", compact ? "‹" : localizer["cs2menus.hud.previous"]);
+        SetTextLocked(session, "sw_next_text", compact ? "›" : localizer["cs2menus.hud.next"]);
+        SetClassLocked(session, "sw_comment", "hidden", compact || string.IsNullOrWhiteSpace(menu.Comment));
 
         for (var i = 0; i < ItemSlots; i++)
         {
             var panel = $"sw_item{i}";
-            var mapAppearance = i < pageItems.Length && mapPicker ? pageItems[i].Tag as MapMenuOptionAppearance : null;
+            var mapAppearance = i < pageItems.Length && (mapPicker || compact) ? pageItems[i].Tag as MapMenuOptionAppearance : null;
             var thumbnailClass = mapAppearance?.ThumbnailClass;
             if (session.ThumbnailClasses[i] != thumbnailClass)
             {
@@ -512,9 +479,12 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                 }
                 session.ThumbnailClasses[i] = thumbnailClass;
             }
+            UpdatePreviewLocked(session, i, mapAppearance, mapAppearance is null ? null : pageItems[i].ImageUrl);
             SetClassLocked(session, panel, "map-row", mapPicker);
-            SetClassLocked(session, $"{panel}_thumbnail", "hidden", !mapPicker);
+            SetClassLocked(session, $"{panel}_thumbnail", "hidden", !(mapPicker || compact));
             SetClassLocked(session, $"{panel}_tiers", "hidden", !mapPicker);
+            SetClassLocked(session, $"{panel}_vote_meta", "hidden", !compact);
+            SetClassLocked(session, $"{panel}_vote_stat", "hidden", !mapVote);
             if (i >= pageItems.Length)
             {
                 SetClassLocked(session, panel, "hidden", true);
@@ -538,9 +508,28 @@ internal sealed class HudLayoutMenuService : IMenuBackend
                         : localizer["cs2menus.hud.tier_unknown", label]);
                 }
             }
+            if (compact)
+            {
+                SetTextLocked(session, $"{panel}_no_image", localizer["cs2menus.hud.no_image"]);
+                SetVoteTierLocked(session, $"{panel}_ckz_badge", "CKZ NUB", mapAppearance?.CkzNubTier, localizer);
+                SetVoteTierLocked(session, $"{panel}_vnl_badge", "VNL NUB", mapAppearance?.VnlNubTier, localizer);
+                if (mapVote) SetVoteStatsLocked(session, panel, mapAppearance);
+            }
             var appearance = option.Tag as MenuOptionAppearance;
             var comment = option.Comment ?? _config.Menu.DefaultComment;
             SetTextLocked(session, $"{panel}_text", option.Text);
+            if (compact)
+            {
+                var source = mapVote ? null : mapAppearance?.SourceLabel;
+                SetClassLocked(session, $"{panel}_source", "hidden", source is null);
+                if (source is not null)
+                {
+                    SetTextLocked(session, $"{panel}_source", source);
+                    SetClassLocked(session, $"{panel}_source", "listed", mapAppearance!.IsCatalogMap);
+                    if (mapAppearance.AuthorId != 0)
+                        comment = ResolveAuthor(session, frame, i, option, comment, mapAppearance.AuthorId);
+                }
+            }
             SetTextLocked(session, $"{panel}_comment", comment);
             SetTextLocked(session, $"{panel}_action", localizer[!option.Enabled
                 ? "cs2menus.hud.unavailable"
@@ -552,14 +541,26 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         }
 
         SetClassLocked(session, "sw_prev", "disabled", frame.Page <= 0);
-        SetClassLocked(session, "sw_next", "disabled", frame.Page >= pageCount - 1);
+        SetClassLocked(session, "sw_next", "disabled", frame.Page >= frame.PageCount - 1);
         SetClassLocked(session, "sw_back", "hidden", session.Stack.Count <= (sidebar ? 2 : 1) || !menu.ShowBack);
         SetClassLocked(session, "sw_home", "hidden", sidebar || session.Stack.Count <= 1 || !menu.ShowBack);
         SetClassLocked(session, "sw_close", "hidden", !menu.ShowClose);
         SetClassLocked(session, "sw_root", "hidden", false);
-        RestartMenuAnimationLocked(session);
+        if (animate) RestartMenuAnimationLocked(session);
 
-        SetInputCaptureLocked(session, true);
+        UpdateInputLocked(session, frame);
+    }
+
+    private void UpdateInputLocked(PlayerSession session, HudMenuFrame frame)
+    {
+        SetInputCaptureLocked(session, frame.WantsInput);
+        SetClassLocked(session, "sw_root", "vote-active", frame.IsCompactMapMenu && frame.UseKeyDown && session.InputCapture == true);
+    }
+
+    private void SetVoteStatsLocked(PlayerSession session, string panel, MapMenuOptionAppearance? appearance)
+    {
+        SetTextLocked(session, $"{panel}_votes", (appearance?.VoteCount ?? 0).ToString(CultureInfo.InvariantCulture));
+        SetTextLocked(session, $"{panel}_percent", (appearance?.VotePercent ?? 0).ToString(CultureInfo.InvariantCulture) + "%");
     }
 
     private void RestartMenuAnimationLocked(PlayerSession session)
@@ -584,7 +585,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
     private void OnCustomHudClicked(IOnCustomHudClickedEvent @event)
     {
         PlayerSession? session;
-        MenuFrame? frame = null;
+        HudMenuFrame? frame = null;
         IMenuOptionDefinition? option = null;
         var buttonId = @event.ButtonId;
         var close = false;
@@ -608,7 +609,11 @@ internal sealed class HudLayoutMenuService : IMenuBackend
             }
 
             frame = session.Stack[^1];
-            if (!HasPermission(session.Player, frame.Menu.Permission))
+            if (!frame.WantsInput || session.InputCapture != true)
+            {
+                return;
+            }
+            if (!_core.HasMenuPermission(session.Player, frame.Menu.Permission))
             {
                 CloseSessionLocked(session, MenuCloseReason.PermissionDenied);
                 return;
@@ -641,18 +646,14 @@ internal sealed class HudLayoutMenuService : IMenuBackend
             {
                 pageDelta = 1;
             }
-            else if (buttonId.StartsWith("sw_item", StringComparison.Ordinal)
-                && int.TryParse(buttonId.AsSpan("sw_item".Length), out var index))
+            else
             {
-                var visibleOptions = GetVisibleOptions(session.Player, frame.Menu);
-                if (index >= 0 && index < frame.PageItems.Length)
+                var candidate = frame.ResolveButton(buttonId);
+                if (candidate is { Enabled: true } && frame.Menu.Options.Contains(candidate)
+                    && _core.IsVisible(session.Player, candidate))
                 {
-                    var candidate = frame.PageItems[index];
-                    if (candidate.Enabled && visibleOptions.Contains(candidate))
-                    {
-                        option = candidate;
-                        session.Busy = true;
-                    }
+                    option = candidate;
+                    session.Busy = true;
                 }
             }
 
@@ -684,10 +685,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
             if (pageDelta != 0)
             {
-                var visibleOptions = GetVisibleOptions(session.Player, frame.Menu);
-                var pageSize = GetPageSize(frame.Menu);
-                var pageCount = Math.Max(1, (visibleOptions.Count + pageSize - 1) / pageSize);
-                var nextPage = Math.Clamp(frame.Page + pageDelta, 0, pageCount - 1);
+                var nextPage = Math.Clamp(frame.Page + pageDelta, 0, frame.PageCount - 1);
                 if (nextPage != frame.Page)
                 {
                     frame.Page = nextPage;
@@ -706,6 +704,45 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         _ = HandleOptionAsync(session, frame, option);
     }
 
+    private void OnClientKeyStateChanged(IOnClientKeyStateChangedEvent @event)
+    {
+        if (@event.Key != KeyKind.E) return;
+        lock (_sync)
+        {
+            if (!TryGetSession(@event.PlayerId, out var session) || session.Stack.Count == 0) return;
+            var frame = session.Stack[^1];
+            if (!frame.IsCompactMapMenu) return;
+            frame.UseKeyDown = @event.Pressed;
+            UpdateInputLocked(session, frame);
+        }
+    }
+
+    private void SetVoteTierLocked(PlayerSession session, string panelId, string label, int? tier, ILocalizer localizer)
+    {
+        var rated = tier is > 0;
+        SetTextLocked(session, panelId, rated
+            ? localizer["cs2menus.hud.vote.tier", label, tier!.Value]
+            : localizer["cs2menus.hud.vote.tier_unknown", label]);
+        var tierClass = GetVoteTierClass(tier);
+        foreach (var className in TierClasses)
+        {
+            SetClassLocked(session, panelId, className, className == tierClass);
+        }
+    }
+
+    private static string? GetVoteTierClass(int? tier)
+    {
+        return tier switch
+        {
+            null or <= 0 => null,
+            <= 2 => "tier-green",
+            3 => "tier-lime",
+            4 => "tier-amber",
+            5 => "tier-orange",
+            _ => "tier-red"
+        };
+    }
+
     // Called on the game thread while holding _sync. Category callbacks use the
     // existing menu API, so consumers can rebuild live players/maps on every visit.
     private void SelectCategory(PlayerSession session, int index)
@@ -719,8 +756,8 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
         var root = session.Stack[0];
         var category = session.Categories[index];
-        if (!category.Enabled || !HasPermission(session.Player, root.Menu.Permission)
-            || !GetVisibleOptions(session.Player, root.Menu).Contains(category))
+        if (!category.Enabled || !_core.HasMenuPermission(session.Player, root.Menu.Permission)
+            || !root.Menu.Options.Contains(category) || !_core.IsVisible(session.Player, category))
         {
             return;
         }
@@ -739,13 +776,13 @@ internal sealed class HudLayoutMenuService : IMenuBackend
         _ = HandleOptionAsync(session, root, category);
     }
 
-    private async Task HandleOptionAsync(PlayerSession session, MenuFrame frame, IMenuOptionDefinition option)
+    private async Task HandleOptionAsync(PlayerSession session, HudMenuFrame frame, IMenuOptionDefinition option)
     {
         var player = session.Player;
 
-        if (!HasPermission(player, frame.Menu.Permission)
-            || !HasPermission(player, option.Permission)
-            || !HasPermission(player, option.SubMenu?.Permission))
+        if (!_core.HasMenuPermission(player, frame.Menu.Permission)
+            || !_core.HasMenuPermission(player, option.Permission)
+            || !_core.HasMenuPermission(player, option.SubMenu?.Permission))
         {
             session.Busy = false;
             return;
@@ -793,7 +830,7 @@ internal sealed class HudLayoutMenuService : IMenuBackend
 
             if (option.SubMenu != null)
             {
-                session.Stack.Add(new MenuFrame { Menu = option.SubMenu });
+                session.Stack.Add(new HudMenuFrame(option.SubMenu));
                 if (EnsureEntityLocked(session))
                 {
                     RenderLocked(session);
@@ -1032,99 +1069,5 @@ internal sealed class HudLayoutMenuService : IMenuBackend
     {
         return _sessions.TryGetValue(session.Player.PlayerID, out var current)
             && ReferenceEquals(current, session);
-    }
-
-    private static bool IsUsablePlayer(IPlayer player)
-    {
-        return player != null
-            && player.IsValid
-            && !player.IsFakeClient
-            && (player.Controller?.IsValid ?? false);
-    }
-
-    private static int GetPageSize(IMenuDefinition menu)
-    {
-        var maxItems = menu.Layout switch
-        {
-            MenuLayout.Dashboard => 2,
-            MenuLayout.MapPicker => 4,
-            _ => ItemSlots
-        };
-        return Math.Clamp(menu.PageSize, 1, maxItems);
-    }
-
-    private bool HasPermission(IPlayer player, string? permission)
-    {
-        return string.IsNullOrWhiteSpace(permission)
-            || _core.Permission.PlayerHasPermission(player.SteamID, permission);
-    }
-
-    private List<IMenuOptionDefinition> GetVisibleOptions(IPlayer player, IMenuDefinition menu)
-    {
-        return menu.Options
-            .Where(option => !option.Hidden
-                && HasPermission(player, option.Permission)
-                && (option.SubMenu == null || HasPermission(player, option.SubMenu.Permission)))
-            .ToList();
-    }
-
-    private void InvokeClosed(IMenuDefinition menu, IPlayer player, MenuCloseReason reason)
-    {
-        if (menu.Closed == null)
-        {
-            return;
-        }
-
-        var context = new MenuContext
-        {
-            Player = player,
-            Menu = menu,
-            Service = this,
-            Reason = reason
-        };
-
-        _ = InvokeClosedAsync(menu, context, reason);
-    }
-
-    private async Task InvokeClosedAsync(IMenuDefinition menu, MenuContext context, MenuCloseReason reason)
-    {
-        try
-        {
-            await menu.Closed!(context);
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(
-                exception,
-                "[sws2-cs2menus] Closed callback for menu '{MenuId}' threw for {PlayerName} ({PlayerId}, {Reason})",
-                menu.Id,
-                context.Player.Name,
-                context.Player.PlayerID,
-                reason);
-        }
-    }
-
-    private void RaiseMenuOpened(IPlayer player, IMenuDefinition menu)
-    {
-        try
-        {
-            MenuOpened?.Invoke(this, new MenuSessionEventArgs { Player = player, Menu = menu });
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "[sws2-cs2menus] MenuOpened handler threw");
-        }
-    }
-
-    private void RaiseMenuClosed(IPlayer player, IMenuDefinition menu, MenuCloseReason reason)
-    {
-        try
-        {
-            MenuClosed?.Invoke(this, new MenuSessionEventArgs { Player = player, Menu = menu, Reason = reason });
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "[sws2-cs2menus] MenuClosed handler threw");
-        }
     }
 }

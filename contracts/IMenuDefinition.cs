@@ -42,7 +42,7 @@ public interface IMenuDefinition
     /// <summary>Title shown at the top of the menu.</summary>
     string Title { get; }
 
-    /// <summary>Optional comment shown under the title.</summary>
+    /// <summary>Optional comment shown under the title; MapVote uses it for the formatted countdown.</summary>
     string? Comment { get; }
 
     /// <summary>Visual arrangement; existing consumers default to a list.</summary>

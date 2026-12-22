@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Prefer mounted map artwork in the HUD and fetch missing Steam Workshop previews on the server. The optional 128×72 fallback with six independently shaded bands needs the updated layout and `workshop_previews_v3.css`. Check availability with `sw_hudstatus` and disable it with `Menu.WorkshopPreviewFallback`.
+
+
+- Add `MapChangePicker` for administrator `!map` searches with localized immediate-change labels and the existing compact hold-E controls.
+
+- Show `!yd` name-prefix results on the left with five maps per page. Hold E and click to reserve. Exact names and IDs still reserve directly.
+
+### Live RTV ballot HUD
+
+- Add a dedicated `MapVote` layout: compact dark rounded card with an eyebrow, title, countdown pill, rounded translucent rows, packaged thumbnails, colored CKZ NUB and VNL NUB tier badges, large live vote totals and percentages. `!yd` and administrator menus keep their existing layouts.
+- Drive vote totals, percentages and the `m:ss` clock through `ReplaceCurrent` without rebuilding the player's HUD session; five maps fit on a page with compact ‹ page controls › when more are available.
+- Position the ballot on the left, pin Keep current map below the map rows, and bind the countdown label. Hold E to enable mouse input. Only a click casts a vote.
+- Add the `?menu=rtv` / `preview/rtv-vote.html` browser preview and keep HUD regression projects on the current SwiftlyS2 package.
+
+### Custom HUD capability
+
+- Expose `IMenuService.IsCustomHudAvailable` through the active renderer, including mounted-layout readiness. Older providers default to false.
+- Allow consumers such as armory to require the new HUD while other consumers retain their configured backend.
+- Add regression checks for classic fallback, backend switches, readiness loss and shutdown.
+
 ### Live page replacement
 
 - Add ReplaceCurrent to the shared API and both renderers, preserving parent navigation and sidebar selection for administrator status refresh.
